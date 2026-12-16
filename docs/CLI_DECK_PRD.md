@@ -2,9 +2,9 @@
 
 ## 1. 产品定位
 
-CLI Deck 是一个桌面端 AI CLI 工作台，用于在一个窗口内同时启动、平铺、管理多个 CLI 会话，例如 Codex、Claude Code、OpenCode 或自定义命令。
+CLI Deck 是一个桌面端 AI CLI 工作台，用于在一个窗口内同时启动、平铺、管理多个 CLI 会话，例如 Codex、Claude Code、OpenCode、Kimi Code 或自定义命令；同时通过统一的 Agent Gateway 驱动多 CLI 协作工作流（计划 → 实现 → 评审/修复循环 → 测试）。
 
-产品目标不是替代终端，而是给多 AI CLI 并行工作提供更清晰的可视化工作区、会话控制和本地项目记忆。
+产品目标不是替代终端，而是给多 AI CLI 并行工作提供更清晰的可视化工作区、会话控制、可编排的多 CLI 工作流和本地项目记忆。
 
 ## 2. 目标用户
 
@@ -29,6 +29,10 @@ CLI Deck 是一个桌面端 AI CLI 工作台，用于在一个窗口内同时启
 ### 3.4 从历史恢复工作
 
 History 中可以搜索项目、命令、失败信息，进入项目详情后可以打开 cwd、打开 raw log、导出 memory，或从该目录重新启动会话。
+
+### 3.5 多 CLI 协作完成开发目标
+
+用户在 Workflows 视图输入目标，选择 Planner / Implementer / Reviewer 对应的 CLI（可混搭，例如 Claude Code 规划、Codex 实现、OpenCode 评审），可选测试命令和最大修复轮数。Workflow Engine 在隔离的 git worktree 中驱动各 agent 完成计划、实现、评审、修复循环和测试，并产出可审阅的 diff、阶段输出和日志，用户确认后可一键 Apply 回原仓库。
 
 ## 4. 功能范围
 
@@ -59,6 +63,7 @@ History 中可以搜索项目、命令、失败信息，进入项目详情后可
   - Codex
   - Claude Code
   - OpenCode
+  - Kimi Code
 - Settings 支持：
   - 编辑 presets
   - 默认 working directory
@@ -100,100 +105,44 @@ History 支持：
 - 删除 project memory
 - 清理过期 raw logs
 
-### 4.4 Orchestrator 蜂群任务板
+### 4.4 Agent Gateway 与 Workflows
 
-Orchestrator 是面向多个 AI CLI session 的本地调度层。CLI Deck 内部 Task Board 是事实源，Dispatcher 根据任务状态、依赖、worker 能力和运行结果推进任务；Brain session 是可选规划者，worker session 是执行者。
+统一 Agent Gateway 提供与会话形式无关的接口：`createSession({ agentId, cwd, onEvent, permissionMode, model }) -> { prompt, cancel, close, sessionId }`，向上层输出统一事件：`session_started`、`message_delta`、`thought_delta`、`tool_call`、`tool_call_update`、`plan`、`usage`、`permission`、`turn_completed`、`error`、`session_closed`。
 
-设计原则：
+| Agent | 协议 | 适配方式 |
+| --- | --- | --- |
+| Claude Code | `stream-json` | 常驻 `claude -p --input-format stream-json --output-format stream-json --verbose --permission-mode bypassPermissions`，stdin 写入 user 消息，stdout 解析 JSONL |
+| Codex | `exec --json` | 每轮 `codex exec --json ... -`；首轮从 `thread.started` 获取 thread id，后续 `codex exec resume <id> --json ... -` |
+| Kimi Code | ACP (`kimi acp`) | stdio JSON-RPC v1：`initialize` → `session/new` → `session/prompt`，处理 `session/update` 与 `session/request_permission` |
+| OpenCode | ACP (`opencode acp`) | 同 Kimi Code |
 
-- 不把“向 TUI 粘贴提示词”作为长期核心控制面。PTY prompt 只是当前兼容 adapter。
-- Task Board 记录 task、run、event，UI、Brain、worker 结果都围绕这个状态机读写。
-- Dispatcher 负责 claim ready task、选择 worker、创建 run、处理 retry/block/cancel/reclaim。
-- Worker Adapter 隔离不同 CLI 工具：当前实现 `pty` adapter，后续可接 `codex app-server`、非交互命令、MCP/IPC 写回。
-- Brain 负责规划和建议，不进入默认 worker 派发池，也不直接拥有任务真实状态。CLI Deck 根据 worker result 和 task board 状态决定下一步。
+Gateway 支持：
+- `probeAgents()`：探测四个 CLI 是否存在及版本，返回协议、路径、可用性。
+- Windows 命令解析优先选择 `.exe` 而非 `.cmd` shim；`.cmd/.bat` 通过 `cmd.exe /d /s /c` 启动，退出/取消使用进程树终止。
+- Claude Code 子进程会移除 `CLAUDECODE` 环境变量，并在 Windows 自动探测 git-bash 设置 `CLAUDE_CODE_GIT_BASH_PATH`。
+- ACP 客户端能力保持为空，agent 使用自身内部工具；权限请求根据策略自动选择 allow/reject 选项。
 
-MVP 能力：
-
-- 按命令推断能力：
-  - Codex: implement / test / review
-  - Claude: review / plan / research
-  - OpenCode: implement / test
-- Custom: custom
-- 用户输入 swarm objective 后，开发 / 构建 / 测试 / 复核类目标由 CLI Deck 直接创建 worker task 并按能力派发；即使当前没有任何可见 CLI，也可以由 headless worker 执行。
-- 普通聊天目标才发送给 Brain session；如果没有 Brain，才弹出 Brain 创建对话框。
-- 内置 headless `Codex Exec` worker，能力为 implement / test / review，默认使用 `codex.cmd exec` 非交互执行任务。
-- PTY prompt adapter 保留为兼容 fallback，不作为长期主控制面。
-- task 状态：`ready` / `running` / `blocked` / `done` / `cancelled` / `archived`。
-- 每次派发创建 run，记录 run id、worker session、adapter、attempt、result、error。
-- Task Board 持久化到 Electron `userData/orchestrator-board.json`，记录 tasks / runs / events / next ids。
-- 应用启动时恢复 Task Board；上次处于 `running` 的 task 会被 reclaim 为 `blocked` 并记录 event。
-- Dispatcher 在 Auto 开启时每 2 秒 tick 一次，扫描 dispatchable tasks。
-- `ready` task 会按 capability 自动 claim 并派发；因 no worker / app restart 进入 `blocked` 的 task 会在 worker 可用后自动 retry。
-- 需要人工决策的 `blocked` task 不自动 retry，避免调度器自旋。
-- Dispatcher 默认排除 Brain session；只有 `target: brain` 或普通聊天目标才会写入 Brain。
-- 如果没有 worker，开发任务会进入 `blocked`，并引导用户创建 worker session 后自动 retry/dispatch。
-- worker session 退出但 task 未完成时，CLI Deck 把 task 标记为 `blocked`，并记录 reclaim event。
-- UI 展示 worker roster、task board、run/attempt 摘要和事件流。
-- 如果没有任何 live CLI session，开发目标会弹出创建 worker 的对话框；普通聊天目标会弹出创建 Brain 的对话框。
-- Brain 可接收普通聊天目标、worker result 和 swarm status；当 Brain 输出 `CLI_DECK_COMMAND_ACTUAL_START` / `CLI_DECK_COMMAND_ACTUAL_END` 或 `CLI_DECK_PLAN_ACTUAL_START` / `CLI_DECK_PLAN_ACTUAL_END` 协议块后，CLI Deck 执行后续调度动作。
-- 未选择 Brain 时，普通聊天 objective 会保留并弹出创建 Brain 对话框；开发 objective 不依赖 Brain。
-- Auto dispatch 开启时，Dispatcher 自动选择可用 worker 并通过 Worker Adapter 派发任务。
-- 发给 Brain 的 prompt 会压缩为单行普通输入并单独发送 Enter；调度说明必须保持短文本，避免污染普通对话或卡住 TUI 输入。
-- Memory 的 frequent commands 会过滤 CLI Deck 注入的 objective / command / plan / result prompt，避免调度文本出现在 Common commands。
-- 当前 PTY adapter 发给 worker 的多行任务 prompt 使用 bracketed paste 包裹，再单独发送 Enter，适配 Codex / Claude 这类 TUI 的多行输入提交。
-- Brain command 支持 `dispatch` / `status` / `cancel` / `retry` / `message`。
-- `dispatch` command 可通过 `target` 指定 session id、session title、能力名或 `brain`；未指定时按 capability 自动选择 worker。
-- worker 完成后可输出 `CLI_DECK_RESULT_ACTUAL_START` / `CLI_DECK_RESULT_ACTUAL_END` 协议块触发结果处理。
-- CLI Deck 解析 worker 结果后更新任务状态，并优先把结果和当前 swarm status 回传给 Brain。
-- 如果没有可用 Brain，CLI Deck 按结果自动排队下一步：
-  - `done` / `needs_review` -> review
-  - `needs_test` -> test
-  - `blocked` 停留在原 task，等待人工 Retry 或补充上下文，不自动生成 research follow-up
-
-Worker 结果协议：
+Workflow Engine 阶段：
 
 ```text
-CLI_DECK_RESULT_ACTUAL_START
-task_id: task-1
-status: done | blocked | needs_review | needs_test
-summary: one sentence summary
-details:
-- important detail
-next:
-- suggested next task, or none
-CLI_DECK_RESULT_ACTUAL_END
+prepare workspace
+  -> Plan (planner != none)
+  -> Implement (implementer)
+  -> capture diff (git add -A -N + git diff HEAD)
+  -> Review loop (reviewer != none)
+       VERDICT: PASS  -> continue
+       VERDICT: FAIL  -> Fix (implementer, maxFixRounds) -> capture diff -> review again
+       missing verdict / rounds exhausted -> needs_review
+  -> Test (optional shell command, 10 min timeout)
+  -> completed / failed / cancelled
 ```
 
-Brain 计划协议：
-
-```text
-CLI_DECK_PLAN_ACTUAL_START
-task: implement | short task for an implement-capable worker
-task: review | short task for a review-capable worker
-task: test | short task for a test-capable worker
-CLI_DECK_PLAN_ACTUAL_END
-```
-
-Brain 控制协议：
-
-```text
-CLI_DECK_COMMAND_ACTUAL_START
-action: dispatch | status | cancel | retry | message
-capability: implement | test | review | research | custom
-target: session id, session title, capability, or brain
-task_id: task-1
-task: worker task text
-message: direct message for target session
-CLI_DECK_COMMAND_ACTUAL_END
-```
-
-命令语义：
-
-- `dispatch`: 创建 task，并派发给 `target` 或匹配 `capability` 的 worker。必填 `task`，可选 `capability`、`target`。
-- `status`: CLI Deck 把 live sessions、Brain、task 列表写回 Brain terminal。
-- `cancel`: 把指定 `task_id` 标记为 `cancelled`，不会强杀已经运行的 CLI 进程。
-- `retry`: 把指定 `task_id` 重置为 `ready` 并重新派发。
-- `message`: 把 `message` 直接写入 `target` session。
+- 运行状态：`running | completed | needs_review | failed | cancelled`。
+- 工作区：git 仓库且 `useWorktree=true`（默认）时创建 `<userData>/workflows/worktrees/<runId>` 与分支 `cli-deck/<runId>`；非 git 仓库或关闭 worktree 时直接在项目目录运行（`isolation=none`）。
+- 运行产物：`plan.md`、`implement.md`、`review-N.md`、`fix-N.md`、`diff.patch`、`test.log`、`run.json`，保存在 `<userData>/workflows/runs/<runId>/`。
+- `apply(runId)`：仅对 worktree 隔离、非运行中、存在 diff 且未 apply 的运行生效；先 `git apply --check` 再 `git apply --whitespace=nowarn`。
+- 重启恢复：启动时加载历史运行；上次状态仍为 `running` 的运行标记为 `failed`（`Interrupted by app restart.`）。
+- 应用退出时取消所有活动会话和测试子进程。
 
 ## 5. 非目标
 
@@ -201,7 +150,7 @@ CLI_DECK_COMMAND_ACTUAL_END
 - 不调用云端 AI API 生成摘要。
 - 不执行用户自定义 hook 脚本。
 - 不扫描整个源码仓库自动学习代码。
-- 不修改用户项目源码文件。
+- Workflows 默认在独立 git worktree 中运行，不自动改写原项目工作树；只有用户确认 Apply Diff 后才执行 `git apply`（非 worktree 直接模式除外）。
 - 不把 project memory 变成完整日志仓库。
 
 ## 6. 架构设计
@@ -210,7 +159,7 @@ CLI_DECK_COMMAND_ACTUAL_END
 
 ```text
 Renderer UI
-  ├─ Session form / tiled terminals
+  ├─ Session form / tiled terminals
   ├─ Memory current/history panel
   └─ Settings dialog
 
@@ -218,17 +167,27 @@ Preload bridge
   └─ window.cliDeck safe IPC API
 
 Main process
-  ├─ PTY session manager
-  ├─ Memory recorder
-  ├─ Project memory repository
+  ├─ src/main.js (Electron glue + IPC)
+  ├─ src/main/pty-sessions.js (PTY session manager)
+  ├─ src/main/memory.js (Memory recorder + project memory)
+  ├─ src/main/gateway/ (Agent Gateway: process, ACP client, Claude/Codex adapters)
+  ├─ src/main/workflow/ (Workflow engine, git helpers, run store)
+  ├─ src/shared/ (session-utils.js)
   ├─ Settings store
   └─ File/path operations
 
+Renderer UI
+  ├─ renderer.js (sessions, memory, settings)
+  └─ workflow-view.js (Workflows view)
+
 Electron userData
-  └─ memory/
-      ├─ projects/
-      ├─ sessions/
-      └─ exports/
+  ├─ workflows/
+  │   ├─ runs/<runId>/run.json + artifacts
+  │   └─ worktrees/<runId>/
+  ├─ memory/
+  │   ├─ projects/
+  │   ├─ sessions/
+  │   └─ exports/
 ```
 
 ### 6.2 进程边界
@@ -246,6 +205,9 @@ Renderer 不直接访问 Node.js、文件系统或 `electron-store`。
 - 删除 memory
 - 打开路径
 - 保存 settings
+- 启动/取消 workflow，写入 workflow 运行状态与产物
+- 创建 worktree、采集 diff、应用 patch
+- 探测 agent 可用性
 
 Preload 只暴露白名单 API，避免 renderer 获得任意文件写权限。
 
@@ -378,12 +340,20 @@ Renderer -> Main：
 - `terminal:input`
 - `terminal:resize`
 - `terminal:close`
+- `workflow:probeAgents`
+- `workflow:getState`
+- `workflow:start(input)`
+- `workflow:cancel(runId)`
+- `workflow:getDiff(runId)`
+- `workflow:apply(runId)`
 
 Main -> Renderer：
 
 - `terminal:data`
 - `terminal:exit`
 - `memory:updated`
+- `workflow:state(run)`（运行快照，含阶段、diff stat、产物名）
+- `workflow:event({ runId, stageId, stageKind, agent, event })`（agent 流式事件与工作流系统事件）
 
 ## 7. UI 设计
 
@@ -394,11 +364,12 @@ Main -> Renderer：
   - Settings
   - Sessions
   - Presets
-  - Orchestrator
-  - Memory
 - 右侧 workspace：
-  - toolbar
-  - tiled terminal panes
+  - 顶部视图标签：Terminals / Workflows / Memory
+  - 终端工具栏（Duplicate / Open CWD / Close Stopped / Restart / Close）
+  - Terminals 视图：tiled terminal panes
+  - Workflows 视图：新建工作流表单 + 运行列表 + 运行详情
+  - Memory 视图：Current / History 项目记忆
 
 ### 7.2 New Session
 
@@ -417,18 +388,23 @@ History：
 - 点击项目进入详情
 - 支持导出、打开日志、重新启动项目 session
 
-### 7.4 Orchestrator 面板
+### 7.4 Workflows 面板
 
-Orchestrator 面板在 sidebar 内展示调度目标、worker roster、任务队列和消息流。
+顶部显示四个 agent 的探测胶囊（名称 + 版本 / not found）。
 
-交互：
+左侧：
+- New Workflow 表单：Objective、Project directory（Browse）、Planner（含 None）、Implementer、Reviewer（含 None）、Test command（可选）、Max fix rounds（0–5）、Isolate in git worktree（默认勾选）、Start Workflow。
+- Runs 列表：按时间倒序显示历史/当前运行，带状态、隔离模式、角色链、时间；运行中数量显示在 Workflows 标签 badge 上。
 
-- 选择 Brain session，输入 swarm objective 并 Dispatch。
-- Auto 开关控制是否自动派发 ready task。
-- worker roster 展示当前 live session 和推断能力。
-- Dispatch / Retry 按钮可手动派发单个 ready 或 blocked task。
-- Drop 按钮可丢弃任务。
-- 消息流展示 objective、dispatch、result、route、blocked 等事件。
+右侧运行详情：
+- 标题区：状态、runId、Objective、元信息 chips（workspace 路径、worktree 分支、角色链、修复轮数、测试命令、耗时、diff stat）。
+- 操作：Stop（仅 running）、Open Workspace、Open Repo（仅 worktree）、Apply Diff（仅 worktree + 非运行 + 有 diff + 未 apply；需确认）。
+- 阶段卡片：Plan / Implement / Review N / Fix N / Test，显示状态、agent、verdict、耗时、产物名、摘要；点击查看阶段输出。
+- Tabs：
+  - Events：实时事件流，合并连续 message/thought delta，工具调用状态更新，权限决策、阶段开始/完成/失败、diff 更新、运行结束与 apply 事件。
+  - Stage Output：选中阶段的 prompt（折叠）与完整输出；运行中可回退显示事件流中的实时文本。
+  - Diff：按需读取 `diff.patch` 并着色显示 +/-/hunk。
+  - Test Log：测试命令、退出码、输出。
 
 ## 8. 安全与隐私
 
@@ -436,9 +412,11 @@ Orchestrator 面板在 sidebar 内展示调度目标、worker roster、任务队
 - 不上传 raw log。
 - 不在 renderer 中直接写文件。
 - Memory 开关允许用户在敏感 session 中禁用持久化。
-- Orchestrator 通过写入当前 PTY 派发任务，不绕过 CLI 自身确认流程。
 - raw log 有大小上限和过期清理。
 - 删除 project memory 不默认删除 raw session files，避免误删排障材料。
+- Workflow agent 运行在自动批准权限模式（ACP 自动 allow、Claude bypassPermissions、Codex workspace-write），因此默认在独立 git worktree 中执行，避免直接影响原项目工作树。
+- Apply Diff 会修改原仓库工作树，UI 在调用 `git apply` 前要求用户确认；`git apply --check` 失败时不写入。
+- 渲染进程不直接执行命令或读写运行目录，全部通过 preload 白名单 IPC 完成。
 
 ## 9. 验收标准
 
@@ -454,19 +432,23 @@ Orchestrator 面板在 sidebar 内展示调度目标、worker roster、任务队
   - 退出后写 summary
   - 更新 project memory
   - renderer 收到 `memory:updated`
-- Orchestrator 能把 objective 发送给选中的 Brain session，并在 Brain 输出 `CLI_DECK_COMMAND_ACTUAL` 后执行 dispatch/status/cancel/retry/message。
-- Orchestrator 能解析 `CLI_DECK_PLAN_ACTUAL` 协议块，并按 capability 创建 worker tasks。
-- Orchestrator 能解析 `CLI_DECK_RESULT_ACTUAL` 协议块，更新 task 状态，并把 worker result 与 swarm status 回传给 Brain。
-- 无可用 Brain 时，Orchestrator 能根据 worker result status 排队 review/test/research 后续任务。
 - Windows `npm.cmd run build:dir` 成功。
-- `npm.cmd test` 成功。
+- Gateway：
+  - `probeAgents()` 返回四个 agent 的可用性和版本。
+  - ACP、Claude stream-json、Codex exec JSONL 适配器在 smoke tests 中覆盖流式事件、权限、取消与多轮复用。
+- Workflow：
+  - 在真实 git 临时仓库中完成 plan -> implement -> review FAIL -> fix -> review PASS -> test -> apply 全流程，生成 worktree/分支/产物/diff，重启后历史运行可加载。
+  - 超过 maxFixRounds 以 needs_review 结束；取消后运行与阶段为 cancelled；非法输入被拒绝。
+  - Workflows UI 可启动运行、展示事件/阶段输出/diff/测试日志，并 Apply 变更到原仓库。
+- `npm.cmd test` 成功（14 个 smoke tests）。
 - `node --check` 对 main/preload/renderer/scripts 成功。
 
 ## 10. 后续规划
 
-- 抽出 memory 纯逻辑模块，扩大单元测试覆盖。
 - 项目详情增加完整 session JSON 查看。
 - macOS 正式分发：图标、签名、公证、arm64/x64 验证。
 - Linux 打包目标验证。
-- Orchestrator 后续可增加持久化调度历史、任务依赖图、人工确认队列和 worker 能力手动编辑。
 - 可选 hook 系统，但必须保持默认关闭和本地可控。
+- Workflow 历史清理、worktree/分支删除与保留策略设置。
+- 更多 ACP client capability（fs/terminal）与图像/附件 prompt 支持。
+- Workflow 模板、运行中追加指令与自定义 reviewer verdict 规则。

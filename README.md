@@ -2,15 +2,19 @@
 
 [中文](README.md) | [English](README_EN.md)
 
-CLI Deck 是一个用于同时运行和管理多个 AI CLI 会话的 Electron 桌面工作台。它把 Codex、Claude Code、OpenCode 或任意自定义 CLI 放在同一个平铺窗口里，并为每个工作目录保存本地项目记忆。
+CLI Deck 是一个用于同时运行和管理多个 AI CLI 会话的 Electron 桌面工作台。它把 Codex、Claude Code、OpenCode、Kimi Code 或任意自定义 CLI 放在同一个平铺窗口里，通过统一的 Agent Gateway 驱动多 CLI 工作流（计划 → 实现 → 评审/修复循环 → 测试），并为每个工作目录保存本地项目记忆。
 
 ## 功能特性
 
 - 在应用内启动真实 PTY 终端会话，不依赖抓取外部终端窗口。
-- 多 session 自动平铺展示，适合同时跑多个 Codex / Claude / OpenCode 任务。
+- 多 session 自动平铺展示，适合同时跑多个 Codex / Claude / OpenCode / Kimi 任务。
+- Agent Gateway 与 Workflows 视图：
+  - 统一 Gateway 对接 Claude Code（stream-json）、Codex（exec JSONL + resume）、Kimi Code 与 OpenCode（ACP over stdio）。
+  - 在 Workflows 中选择 Planner / Implementer / Reviewer、测试命令和最大修复轮数，自动执行计划、实现、评审、修复循环和测试。
+  - 默认创建 git worktree 隔离运行（分支 `cli-deck/<runId>`），不污染当前工作树；完成后可预览 diff 并确认 Apply 回原仓库。
+  - 实时事件流、阶段输出、diff、测试日志、历史运行记录和 agent 可用性探测。
 - 支持自定义 command、arguments、working directory。
 - 创建 session 时可选择是否记录到 Memory，适合临时或敏感会话。
-- Orchestrator 蜂群调度：开发任务进入 Task Board 并派给 worker；Brain 只做规划和状态回传，不进入默认 worker 池。
 - session 标题会自动追加当前路径尾部信息，例如 `Codex — workspace/tools`，长路径只取最后两段。
 - 支持 restart、duplicate、rename、copy command、open cwd、close stopped。
 - 本地 memory 层：
@@ -19,7 +23,10 @@ CLI Deck 是一个用于同时运行和管理多个 AI CLI 会话的 Electron �
   - project memory JSON
   - 历史搜索和筛选
   - 项目详情、打开日志、导出 JSON/Markdown、删除项目记忆、清理过期 raw logs
-- Settings 面板可配置 presets、默认工作目录、raw log 开关、日志大小和保留天数。
+- 完整的中英文双语界面：左下角可一键切换 中文 / EN，Settings 中可选择 Auto / 中文 / English（Auto 跟随系统语言），切换即时生效，包括运行状态、错误提示、工作流事件与记忆摘要。
+- 界面采用类似 Codex / ChatGPT 桌面端的克制中性风格，同时保留多终端平铺布局：左侧固定「新建会话」主按钮，终端、工作流与记忆统一为深/浅两套设计变量。
+- 支持外观主题 Auto / Light / Dark：左下角可一键切换深浅色，Settings 中可选择跟随系统；切换即时生效，终端配色同步更新。
+- Settings 面板可配置语言、外观、presets、默认工作目录、raw log 开关、日志大小和保留天数。
 
 ## 支持平台
 
@@ -55,12 +62,13 @@ npm install
 npm start
 ```
 
-如果 Codex、Claude Code 或 OpenCode 不在默认 PATH 中，请先确认在普通终端里能直接运行：
+如果 Codex、Claude Code、OpenCode 或 Kimi Code 不在默认 PATH 中，请先确认在普通终端里能直接运行：
 
 ```bash
 codex --version
 claude --version
 opencode --version
+kimi --version
 ```
 
 CLI Deck 在 macOS 创建 session 时会通过 `$SHELL -lc "<command>"` 启动命令，因此会读取你的 shell 登录环境。常见 CLI 路径可放在 `~/.zshrc`、`~/.zprofile` 或你实际使用 shell 的配置文件中。
@@ -106,11 +114,15 @@ npm run build:mac
 
 输出在 `dist/mac*` 相关目录中。当前配置是目录构建，适合本地验证；正式分发还需要补充签名、公证和图标配置。
 
-## Memory 存储位置
+## 存储位置（Memory 与 Workflows）
 
-CLI Deck 把会话记忆写在 Electron `userData` 下，不写入你的源码仓库：
+CLI Deck 把会话记忆和工作流运行产物写在 Electron `userData` 下，不写入你的源码仓库：
 
 ```text
+<userData>/workflows/
+  runs/<runId>/run.json + artifacts
+  worktrees/<runId>/            (git worktree, 保留以便查看/Apply)
+
 <userData>/memory/
   projects/
     <cwd-hash>.json
@@ -131,46 +143,29 @@ CLI Deck 把会话记忆写在 Electron `userData` 下，不写入你的源码�
 - session JSON summary 和 project memory 会保留。
 - 可在 Settings 中调整 raw log 开关、大小和保留天数。
 
-## Orchestrator 蜂群调度
+## Agent Gateway 与 Workflows
 
-Orchestrator 现在以 CLI Deck 内部 Task Board 作为事实源：Dispatch 会创建 task，Dispatcher 根据能力选择 worker，Worker Adapter 负责把任务送进具体 CLI。当前默认 adapter 是 PTY prompt，兼容 Codex / Claude / OpenCode 这类交互式 TUI；后续可以接入 Codex app-server 或非交互命令 adapter。
+CLI Deck 尽量使用各 CLI 原生协议，而不是模拟终端文本：
 
-Brain session 只作为规划和状态回传对象，默认不会进入 worker 派发池。开发任务必须由非 Brain worker 执行；如果 headless adapter 不可用，CLI Deck 会提示创建 worker，而不是把任务塞回 Brain。
+| Agent | 协议 | 说明 |
+| --- | --- | --- |
+| Claude Code | `stream-json` | `claude -p --input-format stream-json --output-format stream-json --permission-mode bypassPermissions` 常驻进程，多轮 prompt 复用同一 session |
+| Codex | `exec --json` | 每轮执行 `codex exec --json`，后续轮用 `codex exec resume <threadId> --json` 续接 |
+| Kimi Code | ACP (stdio JSON-RPC) | `kimi acp` + `initialize` / `session/new` / `session/prompt` |
+| OpenCode | ACP (stdio JSON-RPC) | `opencode acp` + `initialize` / `session/new` / `session/prompt` |
 
-默认内置一个 headless `Codex Exec` worker。开发任务会优先通过 `codex.cmd exec` 非交互执行，CLI Deck 收集 stdout/stderr/exit code 后更新 Task Board；PTY worker 只是兼容 fallback。
-
-任务状态包括 `ready`、`running`、`blocked`、`done`、`cancelled`。每次派发会创建 run，记录 attempts、assignee、run id 和事件流。worker 退出但任务没有结果时，CLI Deck 会把运行中的 task 标记为 `blocked`，用户可以 Retry。
-
-Task Board 会持久化到 Electron `userData` 下的 `orchestrator-board.json`。应用重启后会恢复 tasks/runs/events；上次处于 `running` 的任务会被 reclaim 为 `blocked`，避免静默丢失。
-
-Dispatcher 会在 Auto 开启时持续扫描任务板。`ready` task 会按 capability 自动派给 worker；因为“没有 worker”或“应用重启”进入 `blocked` 的 task，会在可用 worker 出现后自动 retry/dispatch。需要人工决策的 `blocked` task 不会被自动重试。
-
-worker 失败产生的 `blocked` 不会自动派生 research 任务；失败会停留在原 task 上，保留输出和 Retry 入口，避免任务越调越乱。
-
-Dispatch 遇到开发、构建、测试、复核类目标会先由 CLI Deck 直接创建 worker task 并按能力派发；Brain 会收到后续 worker 结果并继续调度。普通聊天目标才直接发给 Brain。
-
-示例：让 CLI Deck 派发实现任务：
+Workflow 阶段：
 
 ```text
-CLI_DECK_COMMAND_ACTUAL_START
-action: dispatch
-capability: implement
-target: opencode
-task: 实现左侧任务列表滚动修复
-CLI_DECK_COMMAND_ACTUAL_END
+Plan（可选） → Implement → Review（可选，VERDICT: PASS/FAIL） → Fix（最多 maxFixRounds 轮） → Test（可选 shell 命令）
 ```
 
-支持的 Brain command：
-
-- `dispatch`: 需要 `task`，可选 `capability`、`target`
-- `status`: 查询 sessions 和 tasks，CLI Deck 会回传给 Brain
-- `cancel`: 需要 `task_id`
-- `retry`: 需要 `task_id`
-- `message`: 需要 `target` 和 `message`
-
-worker 完成后输出 `CLI_DECK_RESULT_ACTUAL`，CLI Deck 会更新任务状态，并把结果和当前 swarm 状态发回 Brain。
-
-协议块仍然是当前 PTY adapter 的兼容汇报方式，但不是长期唯一控制面。长期设计是：Task Board / Dispatcher 管状态，Worker Adapter 负责不同 CLI 工具的可靠输入输出。
+- 角色可按能力混搭，例如 Planner = Claude Code、Implementer = Codex、Reviewer = OpenCode。
+- Reviewer 必须以 `VERDICT: PASS` 或 `VERDICT: FAIL` 结束；没有 verdict 或超过最大修复轮数时运行进入 `needs_review`。
+- 工作区准备：原目录是 git 仓库且勾选 worktree 时，创建 `<userData>/workflows/worktrees/<runId>` 和 `cli-deck/<runId>` 分支；否则直接在项目目录运行。
+- 运行产物保存在 `<userData>/workflows/runs/<runId>/`：`plan.md`、`implement.md`、`review-N.md`、`fix-N.md`、`diff.patch`、`test.log`、`run.json`。
+- Workflows 视图支持实时事件流（消息、思考、工具调用、权限决策）、阶段输出、diff 预览、测试日志、取消运行，以及将 worktree 中的 `diff.patch` 通过 `git apply` 应用到原仓库（需确认）。
+- Workflows 运行默认以自动批准权限运行（ACP 自动选择 allow 选项，Claude Code 使用 bypassPermissions，Codex 使用 workspace-write），因此建议保持 worktree 隔离。
 
 ## 不做什么
 
@@ -179,7 +174,7 @@ worker 完成后输出 `CLI_DECK_RESULT_ACTUAL`，CLI Deck 会更新任务状态
 - 不调用云端 AI API 生成摘要。
 - 不执行用户自定义 hook 脚本。
 - 不扫描整个源码仓库来自动学习代码。
-- 不修改项目源码文件。
+- 不修改自身源码。
 - 不 attach 已经运行的外部终端窗口。
 
 ## 开发命令

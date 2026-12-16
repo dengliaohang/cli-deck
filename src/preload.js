@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('cliDeck', {
   getConfig: () => ipcRenderer.invoke('app:getConfig'),
   saveConfig: (config) => ipcRenderer.invoke('app:saveConfig', config),
-  selectDirectory: () => ipcRenderer.invoke('app:selectDirectory'),
+  selectDirectory: (options) => ipcRenderer.invoke('app:selectDirectory', options),
   openPath: (targetPath) => ipcRenderer.invoke('app:openPath', targetPath),
   readClipboardText: () => ipcRenderer.invoke('app:readClipboardText'),
   writeClipboardText: (text) => ipcRenderer.invoke('app:writeClipboardText', text),
@@ -15,9 +15,12 @@ contextBridge.exposeInMainWorld('cliDeck', {
   deleteProjectMemory: (projectKey, deleteSessionFiles) =>
     ipcRenderer.invoke('memory:deleteProject', { projectKey, deleteSessionFiles }),
   cleanupRawLogs: () => ipcRenderer.invoke('memory:cleanupRawLogs'),
-  getOrchestratorBoard: () => ipcRenderer.invoke('orchestrator:getBoard'),
-  saveOrchestratorBoard: (board) => ipcRenderer.invoke('orchestrator:saveBoard', board),
-  runCodexExecTask: (options) => ipcRenderer.invoke('orchestrator:runCodexExecTask', options),
+  probeAgents: () => ipcRenderer.invoke('workflow:probeAgents'),
+  getWorkflowState: () => ipcRenderer.invoke('workflow:getState'),
+  startWorkflow: (input) => ipcRenderer.invoke('workflow:start', input),
+  cancelWorkflow: (runId) => ipcRenderer.invoke('workflow:cancel', runId),
+  getWorkflowDiff: (runId) => ipcRenderer.invoke('workflow:getDiff', runId),
+  applyWorkflow: (runId) => ipcRenderer.invoke('workflow:apply', runId),
   createTerminal: (config) => ipcRenderer.invoke('terminal:create', config),
   writeTerminal: (id, data) => ipcRenderer.send('terminal:input', { id, data }),
   resizeTerminal: (id, cols, rows) => ipcRenderer.send('terminal:resize', { id, cols, rows }),
@@ -36,5 +39,15 @@ contextBridge.exposeInMainWorld('cliDeck', {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on('memory:updated', listener);
     return () => ipcRenderer.off('memory:updated', listener);
+  },
+  onWorkflowState: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('workflow:state', listener);
+    return () => ipcRenderer.off('workflow:state', listener);
+  },
+  onWorkflowEvent: (callback) => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on('workflow:event', listener);
+    return () => ipcRenderer.off('workflow:event', listener);
   }
 });
