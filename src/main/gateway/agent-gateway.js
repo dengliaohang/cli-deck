@@ -47,6 +47,7 @@ function createGateway(options = {}) {
   }
 
   async function probeAgents() {
+    const probeTimeoutMs = Number(options.probeTimeoutMs) > 0 ? Number(options.probeTimeoutMs) : 8000;
     const results = await Promise.all(
       AGENTS.map(async (agent) => {
         const resolved = resolveFor(agent);
@@ -66,7 +67,7 @@ function createGateway(options = {}) {
         const result = await captureCommand(resolved, ['--version'], {
           env: baseEnv,
           platform,
-          timeoutMs: 8000
+          timeoutMs: probeTimeoutMs
         });
         const output = `${result.stdout || ''}\n${result.stderr || ''}`
           .split(/\r?\n/)

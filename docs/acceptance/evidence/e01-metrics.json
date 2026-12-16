@@ -1,0 +1,643 @@
+{
+  "actualWindow": {
+    "innerWidth": 1226,
+    "innerHeight": 743,
+    "outerWidth": 1240,
+    "outerHeight": 781,
+    "screen": {
+      "width": 1536,
+      "height": 864,
+      "availWidth": 1536,
+      "availHeight": 816
+    },
+    "devicePixelRatio": 1.25
+  },
+  "screenshots": [
+    {
+      "file": "e01-zh-light-1440-terminals.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-1240-terminals.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      },
+      "innerWidth": 1240,
+      "innerHeight": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-900-new-session.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      }
+    },
+    {
+      "file": "e01-zh-light-900-terminals.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      },
+      "innerWidth": 900,
+      "innerHeight": 560,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-1440-workflows.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-1440-new-workflow.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "e01-zh-light-900-new-workflow.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      }
+    },
+    {
+      "file": "e01-zh-light-900-workflows.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      },
+      "innerWidth": 900,
+      "innerHeight": 560,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-1240-workflows.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      },
+      "innerWidth": 1240,
+      "innerHeight": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-1440-workflows.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-1440-apply-confirm.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "e01-zh-light-900-manual-confirm.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      }
+    },
+    {
+      "file": "e01-zh-light-1240-conflict.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      }
+    },
+    {
+      "file": "e01-zh-light-1440-memory.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-1240-memory-history.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      },
+      "innerWidth": 1240,
+      "innerHeight": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-zh-light-1240-memory-detail.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      },
+      "innerWidth": 1240,
+      "innerHeight": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN"
+    },
+    {
+      "file": "e01-en-dark-1440-terminals.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en"
+    },
+    {
+      "file": "e01-en-dark-1240-new-session.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      }
+    },
+    {
+      "file": "e01-en-dark-1440-workflows.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en"
+    },
+    {
+      "file": "e01-en-dark-900-new-workflow.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      }
+    },
+    {
+      "file": "e01-en-dark-900-workflows.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      },
+      "innerWidth": 900,
+      "innerHeight": 560,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en"
+    },
+    {
+      "file": "e01-en-dark-900-conflict.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      }
+    },
+    {
+      "file": "e01-en-dark-1440-memory.png",
+      "emulated": {
+        "width": 1440,
+        "height": 900
+      },
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en"
+    },
+    {
+      "file": "e01-en-dark-1240-memory-history.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      },
+      "innerWidth": 1240,
+      "innerHeight": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en"
+    },
+    {
+      "file": "e01-en-dark-900-memory-detail.png",
+      "emulated": {
+        "width": 900,
+        "height": 560
+      },
+      "innerWidth": 900,
+      "innerHeight": 560,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en"
+    },
+    {
+      "file": "e01-en-dark-1240-memory-detail.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      },
+      "innerWidth": 1240,
+      "innerHeight": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en"
+    },
+    {
+      "file": "e01-zh-system-dark-1240-workflows.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      },
+      "mode": "prefers-color-scheme: dark"
+    },
+    {
+      "file": "e01-zh-system-light-1240-workflows.png",
+      "emulated": {
+        "width": 1240,
+        "height": 780
+      },
+      "mode": "prefers-color-scheme: light"
+    }
+  ],
+  "checks": [
+    {
+      "label": "zh-light-1440-terminals (1440x900)",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 9
+    },
+    {
+      "label": "zh-light-1240-terminals (1240x780)",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 9
+    },
+    {
+      "label": "zh-light-900-new-session",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 9
+    },
+    {
+      "label": "zh-light-900-terminals (900x560)",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 9
+    },
+    {
+      "label": "zh-light-1440-workflows (1440x900)",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-1440-new-workflow",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-900-new-workflow",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-900-workflows (900x560)",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-1240-workflows (1240x780)",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-1440-workflows (1440x900)",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-1440-apply-confirm",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-900-manual-confirm",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-1240-conflict",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-light-1440-memory (1440x900)",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 7
+    },
+    {
+      "label": "zh-light-1240-memory-history (1240x780)",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 7
+    },
+    {
+      "label": "zh-light-1240-memory-detail (1240x780)",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 12
+    },
+    {
+      "label": "en-dark-1440-terminals (1440x900)",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 9
+    },
+    {
+      "label": "en-dark-1240-new-session",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 9
+    },
+    {
+      "label": "en-dark-1440-workflows (1440x900)",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "en-dark-900-new-workflow",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "en-dark-900-workflows (900x560)",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "en-dark-900-conflict",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "en-dark-1440-memory (1440x900)",
+      "vw": 1440,
+      "vh": 900,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 7
+    },
+    {
+      "label": "en-dark-1240-memory-history (1240x780)",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 7
+    },
+    {
+      "label": "en-dark-900-memory-detail (900x560)",
+      "vw": 900,
+      "vh": 560,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 12
+    },
+    {
+      "label": "en-dark-1240-memory-detail (1240x780)",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 12
+    },
+    {
+      "label": "zh-system-dark-1240-workflows",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    },
+    {
+      "label": "zh-system-light-1240-workflows",
+      "vw": 1240,
+      "vh": 780,
+      "docOverflowX": 0,
+      "bodyOverflowX": 0,
+      "outside": [],
+      "overlaps": [],
+      "dialogOk": true,
+      "dialogControlsOutside": [],
+      "visibleKeyControls": 10
+    }
+  ],
+  "systemFollow": {
+    "configTheme": "auto",
+    "dark": false,
+    "resolvedTheme": "light"
+  }
+}

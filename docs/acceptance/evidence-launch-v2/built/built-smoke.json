@@ -1,0 +1,147 @@
+{
+  "exe": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-build-Tf7Uuu\\win-unpacked\\CLI Deck.exe",
+  "startedAt": "2026-12-16T17:01:13.972Z",
+  "scenarios": {
+    "U01": {
+      "pass": true,
+      "first": {
+        "id": "122c0056-f997-4d9c-8b5c-35be1da07905",
+        "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-b",
+        "title": "BuiltA — cli-deck-built-wztXS8/project-b",
+        "memory": false
+      },
+      "second": {
+        "id": "fbb78b5c-e55f-4b08-b8fb-54b31ea24e2b",
+        "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-b",
+        "command": "C:\\development\\env\\node22\\node.exe",
+        "args": [
+          "C:\\development\\workspace\\tools\\scripts\\e2e-echo-cli.js",
+          "echo",
+          "pid=BUILT2"
+        ],
+        "memory": false
+      },
+      "defaultCwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\default-a",
+      "argvReports": [
+        {
+          "pid": 8968,
+          "execPath": "C:\\development\\env\\node22\\node.exe",
+          "argv": [
+            "echo",
+            "pid=BUILT1"
+          ],
+          "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-b"
+        },
+        {
+          "pid": 50444,
+          "execPath": "C:\\development\\env\\node22\\node.exe",
+          "argv": [
+            "echo",
+            "pid=BUILT2"
+          ],
+          "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-b"
+        }
+      ]
+    },
+    "U04": {
+      "pass": true,
+      "claude": {
+        "command": "claude",
+        "args": [],
+        "name": "Claude Code",
+        "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-u04",
+        "selected": "cli:claude",
+        "start": "启动 Claude Code",
+        "startDisabled": false
+      },
+      "codex": {
+        "command": "codex",
+        "args": [],
+        "name": "Codex",
+        "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-u04",
+        "selected": "cli:codex",
+        "start": "启动 Codex",
+        "startDisabled": false
+      },
+      "preset": {
+        "command": "claude",
+        "args": [
+          "--plan"
+        ],
+        "name": "Claude 预设",
+        "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-u04",
+        "selected": "preset:0",
+        "start": "启动 Claude 预设",
+        "startDisabled": false
+      },
+      "manual": {
+        "command": "claude",
+        "args": [],
+        "name": "交叉评审",
+        "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-u04",
+        "selected": "cli:claude",
+        "start": "启动 Claude Code",
+        "startDisabled": false
+      },
+      "cleared": {
+        "command": "claude",
+        "args": [],
+        "name": "Claude Code",
+        "cwd": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-built-wztXS8\\project-u04",
+        "selected": "cli:claude",
+        "start": "启动 Claude Code",
+        "startDisabled": false
+      }
+    },
+    "U10": {
+      "pass": true,
+      "checks": [
+        {
+          "viewport": "900x560",
+          "w": 900,
+          "h": 560,
+          "overflowX": 0,
+          "scrollHeight": 483,
+          "clientHeight": 483,
+          "startVisible": true,
+          "pathVisible": true,
+          "cliVisible": true,
+          "memoryVisible": true,
+          "cols": 2
+        },
+        {
+          "viewport": "1240x780",
+          "w": 1240,
+          "h": 780,
+          "overflowX": 0,
+          "scrollHeight": 691,
+          "clientHeight": 691,
+          "startVisible": true,
+          "pathVisible": true,
+          "cliVisible": true,
+          "memoryVisible": true,
+          "cols": 4
+        },
+        {
+          "viewport": "1440x900",
+          "w": 1440,
+          "h": 900,
+          "overflowX": 0,
+          "scrollHeight": 804,
+          "clientHeight": 804,
+          "startVisible": true,
+          "pathVisible": true,
+          "cliVisible": true,
+          "memoryVisible": true,
+          "cols": 4
+        },
+        {
+          "viewport": "900x560 en-dark",
+          "theme": "dark",
+          "lang": "en"
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-16T17:01:29.259Z"
+}

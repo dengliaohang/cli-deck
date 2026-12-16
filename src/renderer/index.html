@@ -8,881 +8,153 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <svg class="icon-sprite" aria-hidden="true" focusable="false">
-      <symbol id="i-terminal" viewBox="0 0 24 24">
-        <polyline points="4 17 10 11 4 5"></polyline>
-        <line x1="12" y1="19" x2="20" y2="19"></line>
-      </symbol>
-      <symbol id="i-workflows" viewBox="0 0 24 24">
-        <circle cx="5.5" cy="5.5" r="2.2"></circle>
-        <circle cx="18.5" cy="12" r="2.2"></circle>
-        <circle cx="5.5" cy="18.5" r="2.2"></circle>
-        <path d="M7.7 5.5h5.6a5.2 5.2 0 0 1 5.2 5.2v.9"></path>
-        <path d="M7.7 18.5h5.6a5.2 5.2 0 0 0 5.2-5.2v-.9"></path>
-      </symbol>
-      <symbol id="i-memory" viewBox="0 0 24 24">
-        <ellipse cx="12" cy="5" rx="7.5" ry="3"></ellipse>
-        <path d="M4.5 5v6.5c0 1.65 3.36 3 7.5 3s7.5-1.35 7.5-3V5"></path>
-        <path d="M4.5 11.5V18c0 1.65 3.36 3 7.5 3s7.5-1.35 7.5-3v-6.5"></path>
-      </symbol>
-      <symbol id="i-settings" viewBox="0 0 24 24">
-        <line x1="4" y1="7" x2="20" y2="7"></line>
-        <circle cx="9" cy="7" r="2.2"></circle>
-        <line x1="4" y1="17" x2="20" y2="17"></line>
-        <circle cx="15" cy="17" r="2.2"></circle>
-      </symbol>
-      <symbol id="i-plus" viewBox="0 0 24 24">
-        <path d="M12 5v14M5 12h14"></path>
-      </symbol>
-      <symbol id="i-folder" viewBox="0 0 24 24">
-        <path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"></path>
-      </symbol>
-      <symbol id="i-play" viewBox="0 0 24 24">
-        <path d="M8 5.5v13l11-6.5Z"></path>
-      </symbol>
-      <symbol id="i-stop" viewBox="0 0 24 24">
-        <rect x="6" y="6" width="12" height="12" rx="2.2"></rect>
-      </symbol>
-      <symbol id="i-external" viewBox="0 0 24 24">
-        <path d="M14 4h6v6"></path>
-        <path d="M20 4 11 13"></path>
-        <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"></path>
-      </symbol>
-      <symbol id="i-copy" viewBox="0 0 24 24">
-        <rect x="9" y="9" width="11" height="11" rx="2"></rect>
-        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-      </symbol>
-      <symbol id="i-restart" viewBox="0 0 24 24">
-        <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"></path>
-        <path d="M3.5 4.5v4.5H8"></path>
-      </symbol>
-      <symbol id="i-x" viewBox="0 0 24 24">
-        <path d="M6 6l12 12M18 6 6 18"></path>
-      </symbol>
-      <symbol id="i-activity" viewBox="0 0 24 24">
-        <path d="M3 12h4l2.2-7 4.2 14 2.1-7H21"></path>
-      </symbol>
-      <symbol id="i-file" viewBox="0 0 24 24">
-        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"></path>
-        <path d="M14 3v5h5"></path>
-        <path d="M9 13h6M9 17h4"></path>
-      </symbol>
-      <symbol id="i-diff" viewBox="0 0 24 24">
-        <path d="M6 4v10.5M6 18v2"></path>
-        <path d="M18 4v4M18 14v6"></path>
-        <circle cx="6" cy="16.5" r="2"></circle>
-        <circle cx="18" cy="12" r="2"></circle>
-        <path d="M6 7h5a4 4 0 0 1 4 4v.5"></path>
-      </symbol>
-      <symbol id="i-test" viewBox="0 0 24 24">
-        <path d="M9 3h6"></path>
-        <path d="M10 3v6L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 9V3"></path>
-        <path d="M8.2 15h7.6"></path>
-      </symbol>
-      <symbol id="i-code" viewBox="0 0 24 24">
-        <path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"></path>
-      </symbol>
-      <symbol id="i-history" viewBox="0 0 24 24">
-        <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path>
-        <path d="M3.5 4.5V9H8"></path>
-        <path d="M12 8v4.3l3 1.8"></path>
-      </symbol>
-      <symbol id="i-sparkles" viewBox="0 0 24 24">
-        <path d="m11 3 1.7 4.3L17 9l-4.3 1.7L11 15l-1.7-4.3L5 9l4.3-1.7Z"></path>
-        <path d="m18.5 14 .9 2.2 2.1.8-2.1.8-.9 2.2-.9-2.2-2.1-.8 2.1-.8Z"></path>
-      </symbol>
-      <symbol id="i-arrow-right" viewBox="0 0 24 24">
-        <path d="M5 12h14M13 6l6 6-6 6"></path>
-      </symbol>
-      <symbol id="i-check-circle" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"></circle>
-        <path d="m8 12.3 2.7 2.7L16 9.5"></path>
-      </symbol>
-      <symbol id="i-alert" viewBox="0 0 24 24">
-        <path d="M12 4 3 20h18Z"></path>
-        <path d="M12 10v4M12 17h.01"></path>
-      </symbol>
-      <symbol id="i-search" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>
-      </symbol>
-      <symbol id="i-sun" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-      </symbol>
-      <symbol id="i-moon" viewBox="0 0 24 24">
-        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"></path>
-      </symbol>
+    <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M7 9l3 3-3 3m6 0h4" /></symbol>
+        <symbol id="i-workflow" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 15h6v6h-6zM6 9v6q0 3 3 3h6M9 6h6q3 0 3 3v6" /></symbol>
+        <symbol id="i-memory" viewBox="0 0 24 24"><path d="M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2z" /></symbol>
+        <symbol id="i-branch" viewBox="0 0 24 24"><path d="M6 4v12m0 0a2.5 2.5 0 1 1-.01 0m2-1c1-5 10 0 10-8m0 0a2.5 2.5 0 1 1 .01 0" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2" /></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13" /></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" /></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
+        <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></symbol>
+        <symbol id="i-plan" viewBox="0 0 24 24"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4" /></symbol>
+        <symbol id="i-code" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16" /></symbol>
+        <symbol id="i-review" viewBox="0 0 24 24"><path d="M18 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 5 6M8 10l2 2 4-4" /></symbol>
+        <symbol id="i-fix" viewBox="0 0 24 24"><path d="M20 9a6 6 0 0 1-8 5l-6 6a2 2 0 0 1-3-3l6-6a6 6 0 0 1 7-8l-4 4 4 4 4-4z" /></symbol>
+        <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8" /></symbol>
+        <symbol id="i-diff" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM12 4v16M5 12h5M15 12h4m-2-2v4" /></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5" /></symbol>
+        <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5" /></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8 11l3 3 5-5" /></symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></symbol>
+        <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6" /></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4" /></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6" /></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4" /></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" /></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1h.2a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z" /></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15V4h11" /></symbol>
+        <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v5q0 2-2 2H6q-2 0-2-2V8q0-2 2-2h5" /></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></symbol>
+        <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 9v5m0 3v.4" /></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 20h16" /></symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>
+        <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></symbol>
+        <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" /></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" /></symbol>
+        <symbol id="i-repo" viewBox="0 0 24 24"><path d="M4 5q0-2 2-2h12v16H6q-2 0-2 2zM4 19q0-2 2-2h12M8 7h6" /></symbol>
+      </defs>
     </svg>
 
-    <div class="app-shell" data-view="terminals">
-      <aside class="sidebar">
-        <div class="sidebar-header">
-          <div class="brand">
-            <div class="brand-mark" aria-hidden="true">CD</div>
-            <div class="brand-text">
-              <h1>CLI Deck</h1>
-              <p data-i18n="app.tagline">AI CLI workspace</p>
-            </div>
-          </div>
+    <div class="app-shell" id="app-shell" data-view="terminals">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#295fea" />
+            <path d="M8 10l8 8-8 8" fill="none" stroke="white" stroke-width="3.4" stroke-linejoin="round" />
+            <path d="M18 10l8 8-8 8" fill="none" stroke="#9ce1ff" stroke-width="3.4" stroke-linejoin="round" />
+          </svg>
+          <span class="brand-name">CLI Deck</span>
+          <span class="brand-badge" data-i18n="app.localBadge">Local</span>
         </div>
 
-        <div class="sidebar-primary">
-          <button class="primary-button new-session-button" id="new-session-button" type="button">
-            <svg class="icon"><use href="#i-plus"></use></svg>
-            <span data-i18n="sidebar.newSession">New Session</span>
-          </button>
-        </div>
-
-        <nav class="sidebar-nav" role="tablist" aria-label="Workspace views" data-i18n-aria-label="nav.label">
-          <button class="view-tab nav-item active" data-view="terminals" type="button" role="tab" aria-selected="true">
-            <svg class="icon"><use href="#i-terminal"></use></svg>
+        <nav class="nav" id="view-nav" aria-label="Workspace views" data-i18n-aria-label="nav.label">
+          <button type="button" class="nav-item active" data-view="terminals" aria-current="page">
+            <svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg>
             <span data-i18n="nav.terminals">Terminals</span>
+            <span class="nav-badge" id="nav-badge-terminals" hidden></span>
           </button>
-          <button class="view-tab nav-item" data-view="workflows" type="button" role="tab" aria-selected="false">
-            <svg class="icon"><use href="#i-workflows"></use></svg>
+          <button type="button" class="nav-item" data-view="workflows">
+            <svg class="icon" aria-hidden="true"><use href="#i-workflow"></use></svg>
             <span data-i18n="nav.workflows">Workflows</span>
-            <span class="tab-badge" id="workflow-tab-badge" hidden></span>
+            <span class="nav-badge" id="nav-badge-workflows" hidden></span>
           </button>
-          <button class="view-tab nav-item" data-view="memory" type="button" role="tab" aria-selected="false">
-            <svg class="icon"><use href="#i-memory"></use></svg>
+          <button type="button" class="nav-item" data-view="memory">
+            <svg class="icon" aria-hidden="true"><use href="#i-memory"></use></svg>
             <span data-i18n="nav.memory">Memory</span>
+            <span class="nav-badge" id="nav-badge-memory" hidden></span>
           </button>
         </nav>
 
-        <div class="sidebar-context">
-          <section class="context-panel active" data-context="terminals">
-            <div class="context-section sessions-section">
-              <div class="section-heading">
-                <h2 data-i18n="sidebar.sessions">Sessions</h2>
-                <span class="section-count" id="session-count">0</span>
-              </div>
-              <div class="session-list" id="session-list" data-empty-key="sidebar.noSessions"></div>
-            </div>
+        <div class="context" id="sidebar-context"></div>
 
-            <div class="context-section presets-section">
-              <div class="section-heading">
-                <h2 data-i18n="sidebar.presets">Presets</h2>
-              </div>
-              <div class="preset-list" id="preset-list" data-empty-key="sidebar.noPresets"></div>
-            </div>
-          </section>
-
-          <section class="context-panel" data-context="workflows" hidden>
-            <div class="context-section runs-section">
-              <div class="section-heading">
-                <h2 data-i18n="workflow.runs.title">Runs</h2>
-                <span class="section-count" id="wf-run-count">0</span>
-              </div>
-              <div class="workflow-run-list" id="wf-run-list"></div>
-            </div>
-          </section>
-
-          <section class="context-panel" data-context="memory" hidden>
-            <div class="context-section memory-context">
-              <div class="section-heading">
-                <h2 data-i18n="nav.memory">Memory</h2>
-              </div>
-              <div class="memory-tabs" role="tablist" aria-label="Memory view" data-i18n-aria-label="nav.memory">
-                <button class="memory-tab" id="memory-current-button" type="button">
-                  <svg class="icon"><use href="#i-folder"></use></svg>
-                  <span data-i18n="sidebar.memoryCurrent">Current project</span>
-                </button>
-                <button class="memory-tab active" id="memory-history-button" type="button">
-                  <svg class="icon"><use href="#i-history"></use></svg>
-                  <span data-i18n="sidebar.memoryHistory">History</span>
-                </button>
-              </div>
-              <p class="context-hint" data-i18n="sidebar.memoryHint">
-                Project memory is stored locally on this machine.
-              </p>
-            </div>
-          </section>
-        </div>
-
-        <div class="sidebar-footer">
-          <div class="sidebar-footer-left">
-            <div class="lang-switch" role="group" aria-label="Interface language" data-i18n-aria-label="common.language">
-              <button class="lang-button" data-lang="zh" type="button">中文</button>
-              <button class="lang-button" data-lang="en" type="button">EN</button>
-            </div>
-            <span class="sidebar-version">v0.1.0</span>
-          </div>
-          <div class="sidebar-footer-actions">
-            <button
-              class="icon-button subtle sidebar-footer-button"
-              id="theme-toggle-button"
-              type="button"
-              aria-label="Switch appearance"
-              data-i18n-aria-label="theme.toggleLabel"
-            >
-              <svg class="icon"><use id="theme-toggle-icon" href="#i-sun"></use></svg>
-            </button>
-            <button
-              class="icon-button subtle sidebar-footer-button"
-              id="settings-button"
-              type="button"
-              title="Settings"
-              data-i18n-title="sidebar.openSettings"
-              aria-label="Settings"
-              data-i18n-aria-label="sidebar.openSettings"
-            >
-              <svg class="icon"><use href="#i-settings"></use></svg>
-            </button>
-          </div>
+        <div class="sidebar-bottom">
+          <button type="button" class="side-action" id="language-button" data-i18n-aria-label="common.language">
+            <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+            <span data-i18n="sidebar.language">Language</span>
+            <small id="language-label"></small>
+          </button>
+          <button type="button" class="side-action" id="theme-toggle-button">
+            <svg class="icon" id="theme-toggle-icon" aria-hidden="true"><use href="#i-moon"></use></svg>
+            <span data-i18n="sidebar.theme">Appearance</span>
+            <small id="theme-label"></small>
+          </button>
+          <button type="button" class="side-action" id="settings-button">
+            <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+            <span data-i18n="sidebar.settings">Settings</span>
+          </button>
         </div>
       </aside>
 
-      <main class="workspace" data-view="terminals">
-        <div class="toast" id="status-text" role="status" aria-live="polite"></div>
+      <div class="main">
+        <header class="topbar">
+          <div class="crumb" id="topbar-crumb"></div>
+          <div class="topbar-actions" id="topbar-actions"></div>
+        </header>
 
-        <section class="view-panel active" id="view-terminals" data-view="terminals">
-          <header class="view-header">
-            <div class="view-heading">
-              <h2 data-i18n="terminals.title">Terminals</h2>
-              <p class="view-subtitle" id="workspace-title">No sessions</p>
-            </div>
-            <div class="toolbar view-actions">
-              <button
-                class="ghost-button action-button"
-                id="duplicate-button"
-                type="button"
-                disabled
-                title="Duplicate active session"
-                data-i18n-title="terminals.duplicateTitle"
-              >
-                <svg class="icon"><use href="#i-copy"></use></svg>
-                <span data-i18n="terminals.duplicate">Duplicate</span>
-              </button>
-              <button
-                class="ghost-button action-button"
-                id="open-cwd-button"
-                type="button"
-                disabled
-                title="Open active working directory"
-                data-i18n-title="terminals.openCwdTitle"
-              >
-                <svg class="icon"><use href="#i-folder"></use></svg>
-                <span data-i18n="terminals.openCwd">Open folder</span>
-              </button>
-              <button
-                class="ghost-button action-button"
-                id="close-stopped-button"
-                type="button"
-                disabled
-                title="Close all exited sessions"
-                data-i18n-title="terminals.closeStoppedTitle"
-              >
-                <svg class="icon"><use href="#i-x"></use></svg>
-                <span data-i18n="terminals.closeStopped">Close stopped</span>
-              </button>
-              <button
-                class="ghost-button action-button"
-                id="restart-button"
-                type="button"
-                disabled
-                title="Restart active session"
-                data-i18n-title="terminals.restartTitle"
-              >
-                <svg class="icon"><use href="#i-restart"></use></svg>
-                <span data-i18n="terminals.restart">Restart</span>
-              </button>
-              <button
-                class="danger-button action-button"
-                id="close-button"
-                type="button"
-                disabled
-                title="Close active session"
-                data-i18n-title="terminals.closeTitle"
-              >
-                <svg class="icon"><use href="#i-x"></use></svg>
-                <span data-i18n="terminals.close">Close</span>
-              </button>
-            </div>
-          </header>
-
-          <div class="terminal-stack" id="terminal-stack">
-            <div class="empty-state" id="empty-state">
-              <div class="empty-hero">
-                <div class="empty-icon"><svg class="icon"><use href="#i-terminal"></use></svg></div>
-                <h2 data-i18n="terminals.emptyTitle">Start a CLI session</h2>
-                <p data-i18n="terminals.emptyText">
-                  Pick an agent below to get started, or create a custom session with your own command and arguments.
-                </p>
-              </div>
-              <div class="quick-start">
-                <p class="quick-start-label" data-i18n="terminals.quickTitle">Quick start</p>
-                <div class="quick-grid">
-                  <button class="quick-card" type="button" data-command="claude" data-name="Claude Code">
-                    <span class="quick-dot agent-claude"></span>
-                    <span class="quick-info">
-                      <strong>Claude Code</strong>
-                      <small data-i18n="terminals.quickClaudeDesc">Anthropic coding agent</small>
-                    </span>
-                    <svg class="icon quick-arrow"><use href="#i-arrow-right"></use></svg>
-                  </button>
-                  <button class="quick-card" type="button" data-command="codex" data-name="Codex">
-                    <span class="quick-dot agent-codex"></span>
-                    <span class="quick-info">
-                      <strong>Codex</strong>
-                      <small data-i18n="terminals.quickCodexDesc">OpenAI coding agent</small>
-                    </span>
-                    <svg class="icon quick-arrow"><use href="#i-arrow-right"></use></svg>
-                  </button>
-                  <button class="quick-card" type="button" data-command="kimi" data-name="Kimi Code">
-                    <span class="quick-dot agent-kimi"></span>
-                    <span class="quick-info">
-                      <strong>Kimi Code</strong>
-                      <small data-i18n="terminals.quickKimiDesc">Moonshot coding agent</small>
-                    </span>
-                    <svg class="icon quick-arrow"><use href="#i-arrow-right"></use></svg>
-                  </button>
-                  <button class="quick-card" type="button" data-command="opencode" data-name="OpenCode">
-                    <span class="quick-dot agent-opencode"></span>
-                    <span class="quick-info">
-                      <strong>OpenCode</strong>
-                      <small data-i18n="terminals.quickOpenCodeDesc">Open-source coding agent</small>
-                    </span>
-                    <svg class="icon quick-arrow"><use href="#i-arrow-right"></use></svg>
-                  </button>
-                  <button class="quick-card quick-card-custom" type="button" data-custom="true">
-                    <span class="quick-icon"><svg class="icon"><use href="#i-code"></use></svg></span>
-                    <span class="quick-info">
-                      <strong data-i18n="terminals.quickCustom">Custom session</strong>
-                      <small data-i18n="terminals.quickCustomDesc">Any CLI command with custom arguments</small>
-                    </span>
-                    <svg class="icon quick-arrow"><use href="#i-arrow-right"></use></svg>
-                  </button>
+        <main class="views">
+          <section class="view view-terminals" id="view-terminals" aria-labelledby="terminals-heading">
+            <div class="term-content" id="term-content">
+              <div class="term-head" id="term-head">
+                <div class="term-title-row">
+                  <h1 id="terminals-heading" data-i18n="terminals.workspaceTitle">Terminal workspace</h1>
+                  <span class="pill ok" id="terminal-running-pill" hidden></span>
+                </div>
+                <div class="term-target">
+                  <svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg>
+                  <span id="terminal-target-label" data-i18n="terminals.inputTarget">Input target</span>
+                  <b id="terminal-input-target"></b>
                 </div>
               </div>
+              <div class="terminals" id="terminal-grid"></div>
+              <div class="term-empty" id="terminal-empty">
+                <div class="term-home" id="terminal-home"></div>
+              </div>
             </div>
+          </section>
+
+          <section class="view view-workflows" id="view-workflows" hidden aria-label="任务编排" data-i18n-aria-label="nav.workflows"></section>
+          <section class="view view-memory" id="view-memory" hidden aria-label="Project memory"></section>
+        </main>
+
+        <footer class="statusbar">
+          <div class="status-left">
+            <span class="dot green"></span>
+            <span data-i18n="sidebar.footerLocal">Local workspace</span>
+            <span class="sep">/</span>
+            <span class="mono status-context" id="footer-context"></span>
           </div>
-        </section>
-
-        <section class="view-panel" id="view-workflows" data-view="workflows">
-          <div class="workflow-workspace">
-            <header class="view-header workflow-header">
-              <div class="view-heading">
-                <h2 data-i18n="workflow.title">Workflows</h2>
-                <p class="view-subtitle" data-i18n="workflow.subtitle">
-                  Combine different CLI agents to plan, implement, review and fix in one guided run.
-                </p>
-              </div>
-              <div class="workflow-header-side">
-                <button class="primary-button new-workflow-button" id="wf-new-button" type="button">
-                  <svg class="icon"><use href="#i-plus"></use></svg>
-                  <span data-i18n="workflow.form.newButton">New workflow</span>
-                </button>
-                <div class="workflow-agents" id="workflow-agents">
-                  <span class="agent-pill is-loading">Probing agents…</span>
-                </div>
-              </div>
-            </header>
-
-            <div class="workflow-layout">
-              <section class="workflow-card workflow-detail" id="wf-detail">
-                <div class="workflow-empty" id="wf-detail-empty">
-                  <div class="empty-icon workflow-empty-icon"><svg class="icon"><use href="#i-sparkles"></use></svg></div>
-                  <h3 data-i18n="workflow.empty.title">Ready for a new workflow</h3>
-                  <p class="workflow-empty-lead" data-i18n="workflow.empty.lead">
-                    Describe one objective, let different CLIs share the work, and review the result before it touches
-                    your repository.
-                  </p>
-                  <div class="workflow-guide">
-                    <div class="guide-step">
-                      <span class="guide-num" aria-hidden="true">1</span>
-                      <div>
-                        <strong data-i18n="workflow.empty.step1Title">Describe the task and project</strong>
-                        <p data-i18n="workflow.empty.step1Text">
-                          State the expected outcome and choose the repository folder.
-                        </p>
-                      </div>
-                    </div>
-                    <div class="guide-step">
-                      <span class="guide-num" aria-hidden="true">2</span>
-                      <div>
-                        <strong data-i18n="workflow.empty.step2Title">Assign agent roles</strong>
-                        <p data-i18n="workflow.empty.step2Text">
-                          Use one CLI or mix Claude, Codex, Kimi and OpenCode across planning, coding and review.
-                        </p>
-                      </div>
-                    </div>
-                    <div class="guide-step">
-                      <span class="guide-num" aria-hidden="true">3</span>
-                      <div>
-                        <strong data-i18n="workflow.empty.step3Title">Review and apply</strong>
-                        <p data-i18n="workflow.empty.step3Text">
-                          Follow progress live, inspect the diff and test log, then apply the patch with one click.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="workflow-empty-actions">
-                    <button class="primary-button workflow-empty-cta" id="wf-empty-new" type="button">
-                      <svg class="icon"><use href="#i-plus"></use></svg>
-                      <span data-i18n="workflow.form.newButton">New workflow</span>
-                    </button>
-                  </div>
-                  <p class="workflow-empty-hint" data-i18n="workflow.empty.hint">
-                    Past runs are kept in the sidebar so you can revisit their output anytime.
-                  </p>
-                </div>
-
-                <div class="workflow-detail-body" id="wf-detail-body" hidden>
-                  <header class="workflow-run-header">
-                    <div class="workflow-run-heading">
-                      <div class="workflow-run-kicker">
-                        <span class="workflow-status-badge" id="wf-detail-status"></span>
-                        <span class="workflow-run-id" id="wf-detail-id"></span>
-                      </div>
-                      <h3 id="wf-detail-objective"></h3>
-                      <div class="workflow-run-meta" id="wf-detail-meta"></div>
-                    </div>
-                    <div class="workflow-run-actions">
-                      <button class="ghost-button wf-action" id="wf-cancel" type="button" hidden>
-                        <svg class="icon"><use href="#i-stop"></use></svg>
-                        <span data-i18n="workflow.detail.stop">Stop</span>
-                      </button>
-                      <button class="ghost-button wf-action" id="wf-open-workspace" type="button">
-                        <svg class="icon"><use href="#i-folder"></use></svg>
-                        <span data-i18n="workflow.detail.openWorkspace">Open workspace</span>
-                      </button>
-                      <button class="ghost-button wf-action" id="wf-open-repo" type="button" hidden>
-                        <svg class="icon"><use href="#i-external"></use></svg>
-                        <span data-i18n="workflow.detail.openRepo">Open repo</span>
-                      </button>
-                      <button class="primary-button wf-action" id="wf-apply" type="button">
-                        <svg class="icon"><use href="#i-check-circle"></use></svg>
-                        <span id="wf-apply-label" data-i18n="workflow.detail.apply">Apply patch</span>
-                      </button>
-                    </div>
-                  </header>
-
-                  <p class="workflow-error-banner" id="wf-detail-error" hidden></p>
-
-                  <div class="workflow-stages" id="wf-stages"></div>
-
-                  <div class="workflow-detail-tabs" role="tablist" aria-label="Run details" data-i18n-aria-label="workflow.tabs.label">
-                    <button class="workflow-tab active" data-wtab="events" type="button" role="tab" aria-selected="true">
-                      <svg class="icon"><use href="#i-activity"></use></svg>
-                      <span data-i18n="workflow.tabs.events">Activity</span>
-                    </button>
-                    <button class="workflow-tab" data-wtab="output" type="button" role="tab" aria-selected="false">
-                      <svg class="icon"><use href="#i-file"></use></svg>
-                      <span data-i18n="workflow.tabs.output">Stage output</span>
-                    </button>
-                    <button class="workflow-tab" data-wtab="diff" type="button" role="tab" aria-selected="false">
-                      <svg class="icon"><use href="#i-diff"></use></svg>
-                      <span data-i18n="workflow.tabs.diff">Changes</span>
-                    </button>
-                    <button class="workflow-tab" data-wtab="test" type="button" role="tab" aria-selected="false">
-                      <svg class="icon"><use href="#i-test"></use></svg>
-                      <span data-i18n="workflow.tabs.test">Test log</span>
-                    </button>
-                  </div>
-
-                  <div class="workflow-tab-panels">
-                    <div class="workflow-tab-panel active" data-wtab="events">
-                      <div class="workflow-event-feed" id="wf-events"></div>
-                    </div>
-                    <div class="workflow-tab-panel" data-wtab="output">
-                      <div class="workflow-output" id="wf-output"></div>
-                    </div>
-                    <div class="workflow-tab-panel" data-wtab="diff">
-                      <div class="workflow-diff" id="wf-diff"></div>
-                    </div>
-                    <div class="workflow-tab-panel" data-wtab="test">
-                      <pre class="workflow-code" id="wf-test-output"></pre>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </div>
-          </div>
-        </section>
-
-        <section class="view-panel" id="view-memory" data-view="memory">
-          <div class="memory-workspace">
-            <header class="view-header">
-              <div class="view-heading">
-                <h2 data-i18n="memory.title">Memory</h2>
-                <p class="view-subtitle" data-i18n="memory.subtitle">
-                  Review saved sessions, frequent commands and known failures for each project.
-                </p>
-              </div>
-            </header>
-            <div class="memory-card" id="memory-card">
-              <p class="memory-empty" data-i18n="memory.emptyNoSession">
-                Start or select a session to view project memory.
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
+          <div class="status-right" id="status-text" aria-live="polite"></div>
+        </footer>
+      </div>
     </div>
 
-    <dialog class="session-dialog" id="session-dialog">
-      <form method="dialog" id="session-form">
-        <div class="dialog-header session-dialog-header">
-          <div class="dialog-heading">
-            <h2 data-i18n="dialog.newSession">New Session</h2>
-            <p class="dialog-subtitle" data-i18n="dialog.subtitle">
-              Choose an agent and a working directory to start.
-            </p>
-          </div>
-          <button
-            class="icon-button"
-            id="dialog-close-button"
-            type="button"
-            aria-label="Close"
-            data-i18n-aria-label="dialog.close"
-            title="Close"
-            data-i18n-title="dialog.close"
-          >
-            <svg class="icon"><use href="#i-x"></use></svg>
-          </button>
-        </div>
-
-        <div class="session-field">
-          <span class="session-field-label" id="session-agent-label" data-i18n="dialog.agent">Agent</span>
-          <div class="agent-selector" id="session-agent-selector" role="radiogroup" aria-labelledby="session-agent-label">
-            <button
-              class="agent-option"
-              type="button"
-              role="radio"
-              aria-checked="true"
-              data-agent-command="claude"
-              data-agent-name="Claude Code"
-            >
-              <span class="agent-option-dot agent-claude"></span>
-              <span>Claude Code</span>
-            </button>
-            <button
-              class="agent-option"
-              type="button"
-              role="radio"
-              aria-checked="false"
-              data-agent-command="codex"
-              data-agent-name="Codex"
-            >
-              <span class="agent-option-dot agent-codex"></span>
-              <span>Codex</span>
-            </button>
-            <button
-              class="agent-option"
-              type="button"
-              role="radio"
-              aria-checked="false"
-              data-agent-command="kimi"
-              data-agent-name="Kimi Code"
-            >
-              <span class="agent-option-dot agent-kimi"></span>
-              <span>Kimi Code</span>
-            </button>
-            <button
-              class="agent-option"
-              type="button"
-              role="radio"
-              aria-checked="false"
-              data-agent-command="opencode"
-              data-agent-name="OpenCode"
-            >
-              <span class="agent-option-dot agent-opencode"></span>
-              <span>OpenCode</span>
-            </button>
-            <button class="agent-option agent-option-custom" type="button" role="radio" aria-checked="false" data-agent-custom="true">
-              <svg class="icon"><use href="#i-terminal"></use></svg>
-              <span data-i18n="dialog.customAgent">Custom</span>
-            </button>
-          </div>
-        </div>
-
-        <details class="session-extra" id="session-extra">
-          <summary data-i18n="dialog.advanced">Advanced: name &amp; command</summary>
-          <div class="session-extra-grid">
-            <label>
-              <span data-i18n="dialog.name">Name</span>
-              <input id="session-name" name="name" autocomplete="off" placeholder="Codex" data-i18n-placeholder="dialog.namePlaceholder" />
-            </label>
-            <label>
-              <span data-i18n="dialog.command">Command</span>
-              <input
-                id="session-command"
-                name="command"
-                autocomplete="off"
-                list="command-options"
-                placeholder="codex"
-                data-i18n-placeholder="dialog.commandPlaceholder"
-              />
-              <datalist id="command-options">
-                <option value="codex"></option>
-                <option value="claude"></option>
-                <option value="opencode"></option>
-                <option value="kimi"></option>
-              </datalist>
-            </label>
-          </div>
-        </details>
-
-        <label>
-          <span data-i18n="dialog.cwd">Working directory</span>
-          <div class="path-picker">
-            <input id="session-cwd" name="cwd" autocomplete="off" placeholder="Path to project folder" data-i18n-placeholder="dialog.cwdPlaceholder" />
-            <button class="ghost-button browse-button" id="browse-cwd-button" type="button">
-              <svg class="icon"><use href="#i-folder"></use></svg>
-              <span data-i18n="common.browse">Browse</span>
-            </button>
-          </div>
-        </label>
-
-        <label>
-          <span data-i18n="dialog.args">Arguments</span>
-          <input id="session-args" name="args" autocomplete="off" placeholder="--model gpt-5" data-i18n-placeholder="dialog.argsPlaceholder" />
-        </label>
-
-        <label class="checkbox-label session-memory-row">
-          <input id="session-memory-enabled" name="memoryEnabled" type="checkbox" checked />
-          <span data-i18n="dialog.memoryEnabled">Record this session in Memory</span>
-        </label>
-
-        <p class="session-form-error" id="session-error" role="alert" hidden></p>
-
-        <div class="dialog-actions">
-          <button class="ghost-button" id="cancel-button" type="button" data-i18n="dialog.cancel">Cancel</button>
-          <button class="primary-button session-start-button" id="start-button" value="default" type="submit">
-            <svg class="icon"><use href="#i-play"></use></svg>
-            <span id="session-start-label" data-i18n="dialog.start">Start</span>
-          </button>
-        </div>
-      </form>
-    </dialog>
-
-    <dialog class="session-dialog settings-dialog" id="settings-dialog">
-      <form method="dialog" id="settings-form">
-        <div class="dialog-header">
-          <h2 data-i18n="settings.title">Settings</h2>
-          <button
-            class="icon-button"
-            id="settings-close-button"
-            type="button"
-            aria-label="Close"
-            data-i18n-aria-label="dialog.close"
-            title="Close"
-            data-i18n-title="dialog.close"
-          >
-            <svg class="icon"><use href="#i-x"></use></svg>
-          </button>
-        </div>
-
-        <div class="settings-grid settings-grid-pair">
-          <label>
-            <span data-i18n="settings.language">Interface language</span>
-            <select id="settings-language" name="language">
-              <option value="auto" data-i18n="settings.languageAuto">Follow system</option>
-              <option value="zh" data-i18n="settings.languageZh">中文</option>
-              <option value="en" data-i18n="settings.languageEn">English</option>
-            </select>
-          </label>
-          <label>
-            <span data-i18n="settings.appearance">Appearance</span>
-            <select id="settings-theme" name="theme">
-              <option value="auto" data-i18n="settings.appearanceAuto">Follow system</option>
-              <option value="light" data-i18n="settings.appearanceLight">Light</option>
-              <option value="dark" data-i18n="settings.appearanceDark">Dark</option>
-            </select>
-          </label>
-        </div>
-
-        <label>
-          <span data-i18n="settings.defaultCwd">Default working directory</span>
-          <div class="path-picker">
-            <input id="settings-default-cwd" name="defaultCwd" autocomplete="off" />
-            <button class="ghost-button browse-button" id="settings-browse-cwd-button" type="button">
-              <svg class="icon"><use href="#i-folder"></use></svg>
-              <span data-i18n="common.browse">Browse</span>
-            </button>
-          </div>
-        </label>
-
-        <label>
-          <span data-i18n="settings.presets">Presets</span>
-          <textarea id="settings-presets" name="presets" spellcheck="false"></textarea>
-          <small class="field-hint" data-i18n="settings.presetsHint">One per line — Name | command args</small>
-        </label>
-
-        <div class="settings-grid">
-          <label class="checkbox-label">
-            <input id="settings-raw-logs" name="rawLogsEnabled" type="checkbox" />
-            <span data-i18n="settings.rawLogs">Record raw logs</span>
-          </label>
-          <label>
-            <span data-i18n="settings.maxLogMb">Max log MB</span>
-            <input id="settings-max-log-mb" name="maxLogMb" min="1" type="number" />
-          </label>
-          <label>
-            <span data-i18n="settings.retentionDays">Raw log retention (days)</span>
-            <input id="settings-retention-days" name="retentionDays" min="1" type="number" />
-          </label>
-          <label>
-            <span data-i18n="settings.failedRetentionDays">Failed log retention (days)</span>
-            <input id="settings-failed-retention-days" name="failedRetentionDays" min="1" type="number" />
-          </label>
-        </div>
-
-        <div class="dialog-actions">
-          <button class="ghost-button" id="settings-cancel-button" type="button" data-i18n="settings.cancel">Cancel</button>
-          <button class="primary-button" id="settings-save-button" value="default" type="submit" data-i18n="settings.save">Save</button>
-        </div>
-      </form>
-    </dialog>
-
-
-    <dialog class="session-dialog workflow-dialog" id="workflow-dialog">
-      <form class="workflow-form" id="workflow-form" autocomplete="off">
-        <div class="dialog-header">
-          <div class="workflow-dialog-title">
-            <h2 data-i18n="workflow.form.title">New workflow</h2>
-            <p class="workflow-dialog-desc" data-i18n="workflow.form.subtitle">
-              Describe the outcome once. Agents carry it through and leave the patch for your review.
-            </p>
-          </div>
-          <button
-            class="icon-button"
-            id="wf-dialog-close"
-            type="button"
-            aria-label="Close"
-            data-i18n-aria-label="common.close"
-            title="Close"
-            data-i18n-title="common.close"
-          >
-            <svg class="icon"><use href="#i-x"></use></svg>
-          </button>
-        </div>
-
-        <label class="workflow-field">
-          <span class="field-label" data-i18n="workflow.form.objective">Objective</span>
-          <textarea
-            id="wf-objective"
-            rows="3"
-            placeholder="What should the agents build or fix? Describe the expected result and scope…"
-            data-i18n-placeholder="workflow.form.objectivePlaceholder"
-          ></textarea>
-          <small class="field-hint" data-i18n="workflow.form.objectiveHint">
-            Be specific about the expected result and constraints.
-          </small>
-        </label>
-
-        <label class="workflow-field">
-          <span class="field-label" data-i18n="workflow.form.cwd">Project directory</span>
-          <div class="path-picker">
-            <input
-              id="wf-cwd"
-              autocomplete="off"
-              placeholder="Path to a git repository"
-              data-i18n-placeholder="workflow.form.cwdPlaceholder"
-            />
-            <button class="ghost-button browse-button" id="wf-browse" type="button">
-              <svg class="icon"><use href="#i-folder"></use></svg>
-              <span data-i18n="workflow.form.browse">Browse</span>
-            </button>
-          </div>
-        </label>
-
-        <div class="workflow-roles-section">
-          <div class="field-group-head">
-            <span class="field-label" data-i18n="workflow.form.rolesTitle">Agent roles</span>
-            <small class="field-hint" data-i18n="workflow.form.rolesHint">
-              Mix different CLIs, or set optional roles to None.
-            </small>
-          </div>
-          <div class="workflow-pipeline">
-            <div class="workflow-role-row role-plan">
-              <span class="role-step" aria-hidden="true">1</span>
-              <div class="role-copy">
-                <span class="role-title">
-                  <span data-i18n="workflow.form.rolePlan">Plan</span>
-                  <em data-i18n="workflow.form.roleOptional">optional</em>
-                </span>
-                <small class="role-hint" data-i18n="workflow.form.rolePlanHint">
-                  Break down the task and scope. Does not edit files.
-                </small>
-              </div>
-              <select id="wf-planner" aria-label="Planner agent" data-i18n-aria-label="workflow.form.rolePlan"></select>
-            </div>
-            <div class="workflow-role-row role-implement">
-              <span class="role-step" aria-hidden="true">2</span>
-              <div class="role-copy">
-                <span class="role-title">
-                  <span data-i18n="workflow.form.roleImplement">Implement</span>
-                  <em class="required" data-i18n="workflow.form.roleRequired">required</em>
-                </span>
-                <small class="role-hint" data-i18n="workflow.form.roleImplementHint">
-                  Writes and edits code in the workspace.
-                </small>
-              </div>
-              <select id="wf-implementer" aria-label="Implementer agent" data-i18n-aria-label="workflow.form.roleImplement"></select>
-            </div>
-            <div class="workflow-role-row role-review">
-              <span class="role-step" aria-hidden="true">3</span>
-              <div class="role-copy">
-                <span class="role-title">
-                  <span data-i18n="workflow.form.roleReview">Review &amp; fix</span>
-                  <em data-i18n="workflow.form.roleOptional">optional</em>
-                </span>
-                <small class="role-hint" data-i18n="workflow.form.roleReviewHint">
-                  Reviews the diff and sends failures back to the implementer.
-                </small>
-              </div>
-              <select id="wf-reviewer" aria-label="Reviewer agent" data-i18n-aria-label="workflow.form.roleReview"></select>
-            </div>
-          </div>
-        </div>
-
-        <div class="workflow-options-section">
-          <span class="field-label" data-i18n="workflow.form.optionsTitle">Run options</span>
-          <div class="workflow-test-row">
-            <label class="workflow-field">
-              <span class="field-label field-label-sm">
-                <span data-i18n="workflow.form.testCommand">Test command</span>
-                <em data-i18n="common.optional">optional</em>
-              </span>
-              <input
-                id="wf-test-command"
-                autocomplete="off"
-                placeholder="e.g. npm test (leave empty to skip)"
-                data-i18n-placeholder="workflow.form.testCommandPlaceholder"
-              />
-            </label>
-            <label class="workflow-field workflow-rounds">
-              <span class="field-label field-label-sm" data-i18n="workflow.form.maxFixRounds">Max fix rounds</span>
-              <input id="wf-max-fix-rounds" type="number" min="0" max="5" step="1" value="1" />
-            </label>
-          </div>
-
-          <label class="workflow-toggle">
-            <input id="wf-worktree" type="checkbox" checked />
-            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-            <span class="toggle-copy">
-              <span class="toggle-title" data-i18n="workflow.form.worktree">
-                Isolate in a git worktree
-              </span>
-              <small class="field-hint" id="wf-worktree-hint" data-i18n="workflow.form.worktreeHint">
-                Changes stay in a separate worktree. Review the diff and apply when ready.
-              </small>
-            </span>
-          </label>
-        </div>
-
-        <p class="workflow-form-error" id="wf-form-error" hidden></p>
-        <div class="dialog-actions workflow-dialog-actions">
-          <button class="ghost-button" id="wf-dialog-cancel" type="button" data-i18n="common.cancel">Cancel</button>
-          <button class="primary-button workflow-start-button" id="wf-start" type="submit">
-            <svg class="icon"><use href="#i-play"></use></svg>
-            <span id="wf-start-label" data-i18n="workflow.form.start">Start workflow</span>
-          </button>
-        </div>
-      </form>
-    </dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <div id="popover-root"></div>
+    <dialog id="app-dialog" class="modal" aria-labelledby="app-dialog-title"></dialog>
 
     <script src="../../node_modules/@xterm/xterm/lib/xterm.js"></script>
     <script src="../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>

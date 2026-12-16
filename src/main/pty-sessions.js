@@ -18,7 +18,15 @@ function createPtySessionManager({ memory, sendToRenderer }) {
     const id = crypto.randomUUID();
     const cols = Number(config.cols) || 100;
     const rows = Number(config.rows) || 30;
-    const args = Array.isArray(config.args) ? config.args : [];
+    const structured = config.structured === true;
+    const args = Array.isArray(config.args) ? config.args.map((arg) => String(arg)) : [];
+    const command = String(config.command || '').trim();
+    if (!command) {
+      throw new Error('command_required');
+    }
+    if (!String(config.cwd || '').trim()) {
+      throw new Error('cwd_required');
+    }
     const cwd = normalizeCwd(config.cwd || '');
     if (!isValidDirectory(cwd)) {
       // Validate before spawning: node-pty reports a bad working directory
@@ -26,11 +34,11 @@ function createPtySessionManager({ memory, sendToRenderer }) {
       // would otherwise crash the main process.
       throw new Error(`cwd_not_found:${cwd}`);
     }
-    const title = buildSessionTitle(config, cwd);
-    const launch = getPtyLaunch(config.command, args);
+    const title = buildSessionTitle({ ...config, command }, cwd);
+    const launch = getPtyLaunch(command, args, { structured });
     const memoryEnabled = config.memoryEnabled !== false;
     const recorder = memoryEnabled
-      ? memory.createSessionRecorder({ id, title, command: config.command, args, cwd })
+      ? memory.createSessionRecorder({ id, title, command, args, cwd, structured })
       : null;
 
     let proc;
@@ -57,9 +65,12 @@ function createPtySessionManager({ memory, sendToRenderer }) {
     sessions.set(id, {
       id,
       title,
-      command: config.command,
+      command,
       args,
+      structured,
       cwd,
+      title,
+      memoryEnabled,
       proc,
       recorder
     });
@@ -78,7 +89,7 @@ function createPtySessionManager({ memory, sendToRenderer }) {
       sendToRenderer('terminal:exit', { id, exitCode, signal });
     });
 
-    return { id, title, command: config.command, args, cwd, memoryEnabled };
+    return { id, title, command, args, cwd, memoryEnabled, structured };
   }
 
   function writeInput(id, data) {

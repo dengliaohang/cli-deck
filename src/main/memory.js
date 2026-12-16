@@ -29,6 +29,24 @@ function limitArray(values, limit) {
   return values.slice(0, limit);
 }
 
+function isDirectory(targetPath) {
+  try {
+    return fs.statSync(targetPath).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+function isFile(targetPath) {
+  try {
+    return fs.statSync(targetPath).isFile();
+  } catch {
+    return false;
+  }
+}
+
+const SAFE_SESSION_ID = /^[A-Za-z0-9_-]{1,120}$/;
+
 function createMemoryService({ getMemoryRoot, getMemoryConfig }) {
   function getProjectKey(cwd) {
     return crypto.createHash('sha256').update(normalizeCwd(cwd).toLowerCase()).digest('hex').slice(0, 20);
@@ -60,8 +78,79 @@ function createMemoryService({ getMemoryRoot, getMemoryConfig }) {
     }
   }
 
-  function toCommandLine(command, args) {
+  function quoteDisplayArg(value) {
+    const text = String(value);
+    if (text === '') {
+      return '""';
+    }
+    if (!/[\s"']/.test(text)) {
+      return text;
+    }
+    if (!text.includes('"')) {
+      return `"${text}"`;
+    }
+    if (!text.includes("'")) {
+      return `'${text}'`;
+    }
+    return `"${text.replaceAll('"', '\\"')}"`;
+  }
+
+  function toCommandLine(command, args, structured = false) {
+    if (structured) {
+      const parts = [];
+      const commandText = String(command ?? '');
+      if (commandText) {
+        parts.push(quoteDisplayArg(commandText));
+      }
+      for (const arg of Array.isArray(args) ? args : []) {
+        parts.push(quoteDisplayArg(arg));
+      }
+      return parts.join(' ');
+    }
     return [command, ...(Array.isArray(args) ? args : [])].filter(Boolean).join(' ');
+  }
+
+  function isInsideMemoryRoot(targetPath) {
+    if (!targetPath || typeof targetPath !== 'string') {
+      return false;
+    }
+    const root = path.resolve(getMemoryRoot());
+    const resolved = path.resolve(targetPath);
+    const rel = path.relative(process.platform === 'win32' ? root.toLowerCase() : root, process.platform === 'win32' ? resolved.toLowerCase() : resolved);
+    return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+  }
+
+  function annotateSessionEntry(entry) {
+    if (!entry || typeof entry !== 'object') {
+      return entry;
+    }
+    const logPath = typeof entry.logPath === 'string' ? entry.logPath : '';
+    const safe = isInsideMemoryRoot(logPath);
+    const exists = safe && isFile(logPath);
+    let logSize = 0;
+    if (exists) {
+      try {
+        logSize = fs.statSync(logPath).size;
+      } catch {
+        logSize = 0;
+      }
+    }
+    return { ...entry, logExists: exists, logSize };
+  }
+
+  function annotateProjectMemory(memory) {
+    if (!memory || typeof memory !== 'object') {
+      return memory;
+    }
+    return {
+      ...memory,
+      recentSessions: Array.isArray(memory.recentSessions)
+        ? memory.recentSessions.map(annotateSessionEntry)
+        : [],
+      recentSummaries: Array.isArray(memory.recentSummaries)
+        ? memory.recentSummaries.map(annotateSessionEntry)
+        : []
+    };
   }
 
   function cleanupExpiredRawLogs() {
@@ -135,7 +224,7 @@ function createMemoryService({ getMemoryRoot, getMemoryConfig }) {
     recorder.logBytes += byteLength;
   }
 
-  function createSessionRecorder({ id, title, command, args, cwd }) {
+  function createSessionRecorder({ id, title, command, args, cwd, structured = false }) {
     const startTime = new Date();
     const sessionDate = startTime.toISOString().slice(0, 10);
     ensureMemoryDirectories(sessionDate);
@@ -151,7 +240,7 @@ function createMemoryService({ getMemoryRoot, getMemoryConfig }) {
       command,
       args,
       cwd: normalizedCwd,
-      commandLine: toCommandLine(command, args),
+      commandLine: toCommandLine(command, args, structured === true),
       startTime: startTime.toISOString(),
       startMs: startTime.getTime(),
       logPath,
@@ -289,7 +378,7 @@ function createMemoryService({ getMemoryRoot, getMemoryConfig }) {
     const projectPath = getProjectMemoryPath(normalizedCwd);
     const memory = readJsonFile(projectPath, null);
     if (memory) {
-      return memory;
+      return annotateProjectMemory(memory);
     }
     return {
       cwd: normalizedCwd,
@@ -315,8 +404,12 @@ function createMemoryService({ getMemoryRoot, getMemoryConfig }) {
       toolUsage: memory.toolUsage || {},
       frequentCommands: Array.isArray(memory.frequentCommands) ? memory.frequentCommands.slice(0, 5) : [],
       knownFailures: Array.isArray(memory.knownFailures) ? memory.knownFailures.slice(0, 3) : [],
-      recentSessions: Array.isArray(memory.recentSessions) ? memory.recentSessions.slice(0, 5) : [],
-      recentSummaries: Array.isArray(memory.recentSummaries) ? memory.recentSummaries.slice(0, 5) : []
+      recentSessions: Array.isArray(memory.recentSessions)
+        ? memory.recentSessions.slice(0, 5).map(annotateSessionEntry)
+        : [],
+      recentSummaries: Array.isArray(memory.recentSummaries)
+        ? memory.recentSummaries.slice(0, 5).map(annotateSessionEntry)
+        : []
     };
   }
 
@@ -346,7 +439,85 @@ function createMemoryService({ getMemoryRoot, getMemoryConfig }) {
 
   function loadProjectMemoryByKey(projectKey) {
     const memory = readJsonFile(getProjectMemoryPathByKey(projectKey), null);
-    return memory?.cwd ? memory : null;
+    return memory?.cwd ? annotateProjectMemory(memory) : null;
+  }
+
+  function getMemoryLaunchConfig(input = {}) {
+    const safeKey = String(input.projectKey || '').replace(/[^a-f0-9]/gi, '').slice(0, 64);
+    const sessionId = typeof input.sessionId === 'string' ? input.sessionId : '';
+    if (!safeKey || !sessionId || !SAFE_SESSION_ID.test(sessionId)) {
+      throw new Error('projectKey and sessionId are required.');
+    }
+    const memory = loadProjectMemoryByKey(safeKey);
+    if (!memory) {
+      throw new Error('Project memory was not found.');
+    }
+    const recentSessions = Array.isArray(memory.recentSessions) ? memory.recentSessions : [];
+    const recentSummaries = Array.isArray(memory.recentSummaries) ? memory.recentSummaries : [];
+    const member = recentSessions.find((item) => item && item.id === sessionId) || null;
+    const summaryMember = recentSummaries.find((item) => item && item.id === sessionId) || null;
+    if (!member && !summaryMember) {
+      throw new Error('Session was not found in this project.');
+    }
+
+    if (member && member.startTime) {
+      const startMs = new Date(member.startTime).getTime();
+      if (Number.isFinite(startMs)) {
+        const utcDay = new Date(startMs).toISOString().slice(0, 10);
+        const candidate = path.join(getMemoryRoot(), 'sessions', utcDay, `${sessionId}.json`);
+        if (isInsideMemoryRoot(candidate)) {
+          const meta = readJsonFile(candidate, null);
+          if (
+            meta &&
+            meta.id === sessionId &&
+            typeof meta.command === 'string' &&
+            meta.command.trim() &&
+            Array.isArray(meta.args) &&
+            meta.args.every((arg) => typeof arg === 'string') &&
+            typeof meta.cwd === 'string' &&
+            meta.cwd.trim()
+          ) {
+            const metaStartMs = new Date(meta.startTime).getTime();
+            const metaDay = Number.isFinite(metaStartMs)
+              ? new Date(metaStartMs).toISOString().slice(0, 10)
+              : '';
+            const expectedPath = path.join(getMemoryRoot(), 'sessions', metaDay, `${sessionId}.json`);
+            const samePath = path.resolve(expectedPath) === path.resolve(candidate);
+            const sameProject = getProjectKey(meta.cwd) === safeKey;
+            const sameStart = Number.isFinite(metaStartMs) && Math.abs(metaStartMs - startMs) < 1000;
+            if (samePath && sameProject && sameStart) {
+              return {
+                source: 'structured',
+                command: meta.command,
+                args: meta.args.slice(),
+                cwd: meta.cwd,
+                title: meta.title || member.title || '',
+                commandLine: meta.commandLine || member.commandLine || '',
+                requiresReview: false,
+                cwdExists: isDirectory(meta.cwd),
+                sessionId,
+                projectKey: safeKey,
+                startTime: meta.startTime,
+                logExists: isFile(meta.logPath) && isInsideMemoryRoot(meta.logPath)
+              };
+            }
+          }
+        }
+      }
+    }
+
+    const legacyFrom = member || summaryMember;
+    const legacyCwd = legacyFrom.cwd || memory.cwd;
+    return {
+      source: 'legacy',
+      commandLine: legacyFrom.commandLine || '',
+      cwd: legacyCwd,
+      title: legacyFrom.title || '',
+      requiresReview: true,
+      cwdExists: isDirectory(legacyCwd),
+      sessionId,
+      projectKey: safeKey
+    };
   }
 
   function searchProjectMemories(options = {}) {
@@ -638,6 +809,7 @@ function createMemoryService({ getMemoryRoot, getMemoryConfig }) {
   return {
     getProjectKey,
     getProjectMemoryPath,
+    getMemoryLaunchConfig,
     getProjectMemoryPathByKey,
     cleanupExpiredRawLogs,
     createSessionRecorder,

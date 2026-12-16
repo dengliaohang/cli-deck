@@ -32,7 +32,7 @@ History 中可以搜索项目、命令、失败信息，进入项目详情后可
 
 ### 3.5 多 CLI 协作完成开发目标
 
-用户在 Workflows 视图输入目标，选择 Planner / Implementer / Reviewer 对应的 CLI（可混搭，例如 Claude Code 规划、Codex 实现、OpenCode 评审），可选测试命令和最大修复轮数。Workflow Engine 在隔离的 git worktree 中驱动各 agent 完成计划、实现、评审、修复循环和测试，并产出可审阅的 diff、阶段输出和日志，用户确认后可一键 Apply 回原仓库。
+用户在 Workflows 视图输入目标，选择 Planner / Implementer / Reviewer 对应的 CLI（可混搭，例如 Claude Code 规划、Codex 实现、OpenCode 评审），可选测试命令和最大修复轮数。Workflow Engine 在隔离的 git worktree 中驱动各 agent 完成计划、实现、评审、修复循环和测试，并产出可审阅的 diff、阶段输出和日志，用户确认后通过「预检 → 一次性确认」应用回原仓库（支持冲突、人工核对、记录待确认等安全状态）。
 
 ## 4. 功能范围
 
@@ -140,7 +140,7 @@ prepare workspace
 - 运行状态：`running | completed | needs_review | failed | cancelled`。
 - 工作区：git 仓库且 `useWorktree=true`（默认）时创建 `<userData>/workflows/worktrees/<runId>` 与分支 `cli-deck/<runId>`；非 git 仓库或关闭 worktree 时直接在项目目录运行（`isolation=none`）。
 - 运行产物：`plan.md`、`implement.md`、`review-N.md`、`fix-N.md`、`diff.patch`、`test.log`、`run.json`，保存在 `<userData>/workflows/runs/<runId>/`。
-- `apply(runId)`：仅对 worktree 隔离、非运行中、存在 diff 且未 apply 的运行生效；先 `git apply --check` 再 `git apply --whitespace=nowarn`。
+- `prepareApply(runId)` / `apply({ runId, ticket, acks, confirmText })`：先预检目标工作区、补丁与运行终态并返回 decision（ready / manual / blocked / uncertain / applied 等）和一次性票据；确认后复核目标并写入，记录 writing/applied 结果。旧签名 `apply(runId)` 直接调用会被拒绝。冲突、缺失评审、测试失败、人工修改、补丁超限或记录保存异常均不会静默写入。
 - 重启恢复：启动时加载历史运行；上次状态仍为 `running` 的运行标记为 `failed`（`Interrupted by app restart.`）。
 - 应用退出时取消所有活动会话和测试子进程。
 
@@ -150,7 +150,7 @@ prepare workspace
 - 不调用云端 AI API 生成摘要。
 - 不执行用户自定义 hook 脚本。
 - 不扫描整个源码仓库自动学习代码。
-- Workflows 默认在独立 git worktree 中运行，不自动改写原项目工作树；只有用户确认 Apply Diff 后才执行 `git apply`（非 worktree 直接模式除外）。
+- Workflows 默认在独立 git worktree 中运行，不自动改写原项目工作树；只有用户阅读预检结果并明确确认后才执行写入（非 worktree 直接模式需额外确认且不可 Apply）。
 - 不把 project memory 变成完整日志仓库。
 
 ## 6. 架构设计
@@ -345,7 +345,9 @@ Renderer -> Main：
 - `workflow:start(input)`
 - `workflow:cancel(runId)`
 - `workflow:getDiff(runId)`
-- `workflow:apply(runId)`
+- `workflow:getDiffInfo(runId)`
+- `workflow:prepareApply({ runId })`
+- `workflow:apply({ runId, ticket, acks, confirmText })`
 
 Main -> Renderer：
 
@@ -393,12 +395,12 @@ History：
 顶部显示四个 agent 的探测胶囊（名称 + 版本 / not found）。
 
 左侧：
-- New Workflow 表单：Objective、Project directory（Browse）、Planner（含 None）、Implementer、Reviewer（含 None）、Test command（可选）、Max fix rounds（0–5）、Isolate in git worktree（默认勾选）、Start Workflow。
+- New Workflow 表单：内置模板（Implement & review / Implement only，仅回填表单，不自动启动、不覆盖已有目标）、Objective、Project directory（Browse）、Planner（含 None）、Implementer、Reviewer（含 None）、Test command（可选）、Max fix rounds（0–5）、Isolate in git worktree（默认勾选）、Start Workflow；启动前展示目录探测、角色/轮数校验与工作区模式预览。
 - Runs 列表：按时间倒序显示历史/当前运行，带状态、隔离模式、角色链、时间；运行中数量显示在 Workflows 标签 badge 上。
 
 右侧运行详情：
 - 标题区：状态、runId、Objective、元信息 chips（workspace 路径、worktree 分支、角色链、修复轮数、测试命令、耗时、diff stat）。
-- 操作：Stop（仅 running）、Open Workspace、Open Repo（仅 worktree）、Apply Diff（仅 worktree + 非运行 + 有 diff + 未 apply；需确认）。
+- 操作：Stop（仅 running）、Open Workspace、Open Repo（仅 worktree）、Apply Diff（仅 worktree + 非运行 + 有 diff + 未 apply；需先预检并在对话框中确认，按 decision 显示 ready / manual / blocked / conflict / uncertain / applied）。
 - 阶段卡片：Plan / Implement / Review N / Fix N / Test，显示状态、agent、verdict、耗时、产物名、摘要；点击查看阶段输出。
 - Tabs：
   - Events：实时事件流，合并连续 message/thought delta，工具调用状态更新，权限决策、阶段开始/完成/失败、diff 更新、运行结束与 apply 事件。
@@ -415,7 +417,7 @@ History：
 - raw log 有大小上限和过期清理。
 - 删除 project memory 不默认删除 raw session files，避免误删排障材料。
 - Workflow agent 运行在自动批准权限模式（ACP 自动 allow、Claude bypassPermissions、Codex workspace-write），因此默认在独立 git worktree 中执行，避免直接影响原项目工作树。
-- Apply Diff 会修改原仓库工作树，UI 在调用 `git apply` 前要求用户确认；`git apply --check` 失败时不写入。
+- Apply Diff 会修改原仓库工作树，主进程执行预检、一次性票据、并发保护、目标复核与操作记录；UI 在确认前展示诊断与必勾确认项，冲突、补丁异常或状态不确定时不写入。
 - 渲染进程不直接执行命令或读写运行目录，全部通过 preload 白名单 IPC 完成。
 
 ## 9. 验收标准
@@ -437,10 +439,10 @@ History：
   - `probeAgents()` 返回四个 agent 的可用性和版本。
   - ACP、Claude stream-json、Codex exec JSONL 适配器在 smoke tests 中覆盖流式事件、权限、取消与多轮复用。
 - Workflow：
-  - 在真实 git 临时仓库中完成 plan -> implement -> review FAIL -> fix -> review PASS -> test -> apply 全流程，生成 worktree/分支/产物/diff，重启后历史运行可加载。
+  - 在真实 git 临时仓库中完成 plan -> implement -> review FAIL -> fix -> review PASS -> test -> prepareApply -> apply 全流程，生成 worktree/分支/产物/diff，重启后历史运行可加载。
   - 超过 maxFixRounds 以 needs_review 结束；取消后运行与阶段为 cancelled；非法输入被拒绝。
-  - Workflows UI 可启动运行、展示事件/阶段输出/diff/测试日志，并 Apply 变更到原仓库。
-- `npm.cmd test` 成功（14 个 smoke tests）。
+  - 隔离、直接模式确认、最终评审/证据、预检与一次性写入由独立工作流测试覆盖；Workflows UI 可启动运行、展示事件/阶段输出/diff/测试日志，并在预检确认后 Apply 变更到原仓库。
+  - `npm.cmd test` 成功（smoke tests），另有 `test:workflow`、`test:memory`、`test:e2e`、`test:i18n` 回归入口。
 - `node --check` 对 main/preload/renderer/scripts 成功。
 
 ## 10. 后续规划
@@ -451,4 +453,4 @@ History：
 - 可选 hook 系统，但必须保持默认关闭和本地可控。
 - Workflow 历史清理、worktree/分支删除与保留策略设置。
 - 更多 ACP client capability（fs/terminal）与图像/附件 prompt 支持。
-- Workflow 模板、运行中追加指令与自定义 reviewer verdict 规则。
+- 运行中追加指令与自定义 reviewer verdict 规则。

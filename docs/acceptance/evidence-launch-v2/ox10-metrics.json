@@ -1,0 +1,574 @@
+{
+  "screens": [
+    {
+      "name": "zh-light-1440x900",
+      "vw": 1440,
+      "vh": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN",
+      "docOverflowX": 0,
+      "scroll": {
+        "top": 64,
+        "bottom": 802,
+        "scrollTop": 0,
+        "scrollHeight": 738,
+        "clientHeight": 738
+      },
+      "foot": {
+        "top": 802,
+        "bottom": 868,
+        "left": 252,
+        "right": 1440
+      },
+      "statusbarTop": 868,
+      "rects": {
+        "objective": {
+          "left": 381,
+          "top": 150,
+          "right": 1311,
+          "bottom": 229,
+          "width": 930,
+          "height": 79
+        },
+        "project": {
+          "left": 383,
+          "top": 353,
+          "right": 1309,
+          "bottom": 385,
+          "width": 926,
+          "height": 32
+        },
+        "trace": {
+          "left": 383,
+          "top": 483,
+          "right": 1309,
+          "bottom": 580,
+          "width": 926,
+          "height": 98
+        },
+        "planner": {
+          "left": 396,
+          "top": 532,
+          "right": 585,
+          "bottom": 566,
+          "width": 190,
+          "height": 34
+        },
+        "implementer": {
+          "left": 633,
+          "top": 532,
+          "right": 822,
+          "bottom": 566,
+          "width": 190,
+          "height": 34
+        },
+        "reviewer": {
+          "left": 870,
+          "top": 532,
+          "right": 1059,
+          "bottom": 566,
+          "width": 190,
+          "height": 34
+        },
+        "test": {
+          "left": 1107,
+          "top": 532,
+          "right": 1296,
+          "bottom": 567,
+          "width": 190,
+          "height": 35
+        },
+        "isolation": {
+          "left": 364,
+          "top": 646,
+          "right": 460,
+          "bottom": 672,
+          "width": 96,
+          "height": 25
+        },
+        "preview": {
+          "left": 1264,
+          "top": 814,
+          "right": 1414,
+          "bottom": 856,
+          "width": 150,
+          "height": 42
+        },
+        "summary": {
+          "left": 278,
+          "top": 825,
+          "right": 557,
+          "bottom": 845,
+          "width": 279,
+          "height": 19
+        }
+      },
+      "footerInsideViewport": true,
+      "footerNotOverlapScroll": true,
+      "footerOverlapScroll": false,
+      "previewInsideViewport": true,
+      "nodesInsideCard": true,
+      "allKeyVisibleInScroll": true,
+      "footerVisible": true,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-ox10-2ag9yc\\repo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\segment-yyyyyyyyyyyyyyyyyyyyyyyyyyyy\\leaf 中文",
+      "projectCardVisible": true
+    },
+    {
+      "name": "zh-light-1240x780",
+      "vw": 1240,
+      "vh": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN",
+      "docOverflowX": 0,
+      "scroll": {
+        "top": 57,
+        "bottom": 686,
+        "scrollTop": 0,
+        "scrollHeight": 629,
+        "clientHeight": 629
+      },
+      "foot": {
+        "top": 686,
+        "bottom": 748,
+        "left": 220,
+        "right": 1240
+      },
+      "statusbarTop": 748,
+      "rects": {
+        "objective": {
+          "left": 267,
+          "top": 126,
+          "right": 1193,
+          "bottom": 205,
+          "width": 926,
+          "height": 79
+        },
+        "project": {
+          "left": 267,
+          "top": 321,
+          "right": 1193,
+          "bottom": 353,
+          "width": 926,
+          "height": 32
+        },
+        "trace": {
+          "left": 267,
+          "top": 436,
+          "right": 1193,
+          "bottom": 528,
+          "width": 926,
+          "height": 92
+        },
+        "planner": {
+          "left": 278,
+          "top": 481,
+          "right": 471,
+          "bottom": 515,
+          "width": 194,
+          "height": 34
+        },
+        "implementer": {
+          "left": 515,
+          "top": 481,
+          "right": 708,
+          "bottom": 515,
+          "width": 194,
+          "height": 34
+        },
+        "reviewer": {
+          "left": 752,
+          "top": 481,
+          "right": 945,
+          "bottom": 515,
+          "width": 194,
+          "height": 34
+        },
+        "test": {
+          "left": 989,
+          "top": 481,
+          "right": 1182,
+          "bottom": 516,
+          "width": 194,
+          "height": 35
+        },
+        "isolation": {
+          "left": 252,
+          "top": 583,
+          "right": 348,
+          "bottom": 608,
+          "width": 96,
+          "height": 25
+        },
+        "preview": {
+          "left": 1070,
+          "top": 696,
+          "right": 1220,
+          "bottom": 738,
+          "width": 150,
+          "height": 42
+        },
+        "summary": {
+          "left": 240,
+          "top": 707,
+          "right": 519,
+          "bottom": 727,
+          "width": 279,
+          "height": 19
+        }
+      },
+      "footerInsideViewport": true,
+      "footerNotOverlapScroll": true,
+      "footerOverlapScroll": false,
+      "previewInsideViewport": true,
+      "nodesInsideCard": true,
+      "allKeyVisibleInScroll": true,
+      "footerVisible": true,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-ox10-2ag9yc\\repo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\segment-yyyyyyyyyyyyyyyyyyyyyyyyyyyy\\leaf 中文",
+      "projectCardVisible": true
+    },
+    {
+      "name": "zh-light-900x560",
+      "vw": 900,
+      "vh": 560,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN",
+      "docOverflowX": 0,
+      "scroll": {
+        "top": 49,
+        "bottom": 480,
+        "scrollTop": 0,
+        "scrollHeight": 481,
+        "clientHeight": 431
+      },
+      "foot": {
+        "top": 480,
+        "bottom": 532,
+        "left": 192,
+        "right": 900
+      },
+      "statusbarTop": 532,
+      "rects": {
+        "objective": {
+          "left": 219,
+          "top": 106,
+          "right": 856,
+          "bottom": 169,
+          "width": 638,
+          "height": 63
+        },
+        "project": {
+          "left": 219,
+          "top": 273,
+          "right": 856,
+          "bottom": 305,
+          "width": 638,
+          "height": 32
+        },
+        "trace": {
+          "left": 219,
+          "top": 378,
+          "right": 856,
+          "bottom": 449,
+          "width": 638,
+          "height": 71
+        },
+        "planner": {
+          "left": 227,
+          "top": 412,
+          "right": 361,
+          "bottom": 441,
+          "width": 134,
+          "height": 29
+        },
+        "implementer": {
+          "left": 389,
+          "top": 412,
+          "right": 523,
+          "bottom": 441,
+          "width": 134,
+          "height": 29
+        },
+        "reviewer": {
+          "left": 552,
+          "top": 412,
+          "right": 686,
+          "bottom": 441,
+          "width": 134,
+          "height": 29
+        },
+        "test": {
+          "left": 715,
+          "top": 412,
+          "right": 849,
+          "bottom": 441,
+          "width": 134,
+          "height": 29
+        },
+        "isolation": {
+          "left": 208,
+          "top": 497,
+          "right": 304,
+          "bottom": 522,
+          "width": 96,
+          "height": 25
+        },
+        "preview": {
+          "left": 749,
+          "top": 487,
+          "right": 885,
+          "bottom": 525,
+          "width": 136,
+          "height": 38
+        },
+        "summary": {
+          "left": 207,
+          "top": 497,
+          "right": 463,
+          "bottom": 515,
+          "width": 256,
+          "height": 18
+        }
+      },
+      "footerInsideViewport": true,
+      "footerNotOverlapScroll": true,
+      "footerOverlapScroll": false,
+      "previewInsideViewport": true,
+      "nodesInsideCard": true,
+      "allKeyVisibleInScroll": true,
+      "footerVisible": true,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-ox10-2ag9yc\\repo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\segment-yyyyyyyyyyyyyyyyyyyyyyyyyyyy\\leaf 中文",
+      "projectCardVisible": true
+    },
+    {
+      "name": "en-dark-1240x780",
+      "vw": 1240,
+      "vh": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en",
+      "docOverflowX": 0,
+      "scroll": {
+        "top": 57,
+        "bottom": 686,
+        "scrollTop": 0,
+        "scrollHeight": 629,
+        "clientHeight": 629
+      },
+      "foot": {
+        "top": 686,
+        "bottom": 748,
+        "left": 220,
+        "right": 1240
+      },
+      "statusbarTop": 748,
+      "rects": {
+        "objective": {
+          "left": 267,
+          "top": 126,
+          "right": 1193,
+          "bottom": 205,
+          "width": 926,
+          "height": 79
+        },
+        "project": {
+          "left": 267,
+          "top": 321,
+          "right": 1193,
+          "bottom": 353,
+          "width": 926,
+          "height": 32
+        },
+        "trace": {
+          "left": 267,
+          "top": 436,
+          "right": 1193,
+          "bottom": 528,
+          "width": 926,
+          "height": 92
+        },
+        "planner": {
+          "left": 278,
+          "top": 481,
+          "right": 471,
+          "bottom": 515,
+          "width": 194,
+          "height": 34
+        },
+        "implementer": {
+          "left": 515,
+          "top": 481,
+          "right": 708,
+          "bottom": 515,
+          "width": 194,
+          "height": 34
+        },
+        "reviewer": {
+          "left": 752,
+          "top": 481,
+          "right": 945,
+          "bottom": 515,
+          "width": 194,
+          "height": 34
+        },
+        "test": {
+          "left": 989,
+          "top": 481,
+          "right": 1182,
+          "bottom": 516,
+          "width": 194,
+          "height": 35
+        },
+        "isolation": {
+          "left": 252,
+          "top": 583,
+          "right": 381,
+          "bottom": 608,
+          "width": 129,
+          "height": 25
+        },
+        "preview": {
+          "left": 1012,
+          "top": 696,
+          "right": 1220,
+          "bottom": 738,
+          "width": 208,
+          "height": 42
+        },
+        "summary": {
+          "left": 240,
+          "top": 707,
+          "right": 666,
+          "bottom": 727,
+          "width": 426,
+          "height": 19
+        }
+      },
+      "footerInsideViewport": true,
+      "footerNotOverlapScroll": true,
+      "footerOverlapScroll": false,
+      "previewInsideViewport": true,
+      "nodesInsideCard": true,
+      "allKeyVisibleInScroll": true,
+      "footerVisible": true,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-ox10-2ag9yc\\repo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\segment-yyyyyyyyyyyyyyyyyyyyyyyyyyyy\\leaf 中文",
+      "projectCardVisible": true
+    },
+    {
+      "name": "en-dark-900x560",
+      "vw": 900,
+      "vh": 560,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en",
+      "docOverflowX": 0,
+      "scroll": {
+        "top": 49,
+        "bottom": 480,
+        "scrollTop": 0,
+        "scrollHeight": 481,
+        "clientHeight": 431
+      },
+      "foot": {
+        "top": 480,
+        "bottom": 532,
+        "left": 192,
+        "right": 900
+      },
+      "statusbarTop": 532,
+      "rects": {
+        "objective": {
+          "left": 219,
+          "top": 106,
+          "right": 856,
+          "bottom": 169,
+          "width": 638,
+          "height": 63
+        },
+        "project": {
+          "left": 219,
+          "top": 273,
+          "right": 856,
+          "bottom": 305,
+          "width": 638,
+          "height": 32
+        },
+        "trace": {
+          "left": 219,
+          "top": 378,
+          "right": 856,
+          "bottom": 449,
+          "width": 638,
+          "height": 71
+        },
+        "planner": {
+          "left": 227,
+          "top": 412,
+          "right": 361,
+          "bottom": 441,
+          "width": 134,
+          "height": 29
+        },
+        "implementer": {
+          "left": 389,
+          "top": 412,
+          "right": 523,
+          "bottom": 441,
+          "width": 134,
+          "height": 29
+        },
+        "reviewer": {
+          "left": 552,
+          "top": 412,
+          "right": 686,
+          "bottom": 441,
+          "width": 134,
+          "height": 29
+        },
+        "test": {
+          "left": 715,
+          "top": 412,
+          "right": 849,
+          "bottom": 441,
+          "width": 134,
+          "height": 29
+        },
+        "isolation": {
+          "left": 208,
+          "top": 497,
+          "right": 337,
+          "bottom": 522,
+          "width": 129,
+          "height": 25
+        },
+        "preview": {
+          "left": 691,
+          "top": 487,
+          "right": 885,
+          "bottom": 525,
+          "width": 194,
+          "height": 38
+        },
+        "summary": {
+          "left": 207,
+          "top": 497,
+          "right": 599,
+          "bottom": 515,
+          "width": 392,
+          "height": 18
+        }
+      },
+      "footerInsideViewport": true,
+      "footerNotOverlapScroll": true,
+      "footerOverlapScroll": false,
+      "previewInsideViewport": true,
+      "nodesInsideCard": true,
+      "allKeyVisibleInScroll": true,
+      "footerVisible": true,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-ox10-2ag9yc\\repo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\segment-yyyyyyyyyyyyyyyyyyyyyyyyyyyy\\leaf 中文",
+      "projectCardVisible": true
+    }
+  ]
+}

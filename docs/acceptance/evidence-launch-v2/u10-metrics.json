@@ -1,0 +1,311 @@
+{
+  "screens": [
+    {
+      "name": "zh-light-900x560-home",
+      "innerWidth": 900,
+      "innerHeight": 560,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN",
+      "docOverflowX": 0,
+      "scroller": {
+        "top": 49,
+        "bottom": 532,
+        "scrollTop": 0,
+        "scrollHeight": 483,
+        "clientHeight": 483
+      },
+      "start": {
+        "left": 721,
+        "top": 380,
+        "right": 871,
+        "bottom": 415,
+        "width": 150,
+        "height": 36
+      },
+      "path": {
+        "left": 221,
+        "top": 140,
+        "right": 750,
+        "bottom": 159,
+        "width": 529,
+        "height": 19
+      },
+      "activeCli": {
+        "left": 221,
+        "top": 211,
+        "right": 543,
+        "bottom": 266,
+        "width": 322,
+        "height": 56
+      },
+      "memory": {
+        "left": 221,
+        "top": 373,
+        "right": 590,
+        "bottom": 393,
+        "width": 369,
+        "height": 20
+      },
+      "statusbar": {
+        "left": 192,
+        "top": 532,
+        "right": 900,
+        "bottom": 560,
+        "width": 708,
+        "height": 28
+      },
+      "startVisible": true,
+      "pathVisible": true,
+      "cliVisible": true,
+      "memoryVisible": true,
+      "cols": 2,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-u10-qdBvgz\\project-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\segment-bbbbbbbbbbbbbbbbbbbbbbbbbbbb\\leaf 中文",
+      "copyPathVisible": true,
+      "startText": "启动 Codex"
+    },
+    {
+      "name": "zh-light-1240x780-home",
+      "innerWidth": 1240,
+      "innerHeight": 780,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN",
+      "docOverflowX": 0,
+      "scroller": {
+        "top": 57,
+        "bottom": 748,
+        "scrollTop": 0,
+        "scrollHeight": 691,
+        "clientHeight": 691
+      },
+      "start": {
+        "left": 992,
+        "top": 359,
+        "right": 1142,
+        "bottom": 398,
+        "width": 150,
+        "height": 40
+      },
+      "path": {
+        "left": 364,
+        "top": 168,
+        "right": 1021,
+        "bottom": 187,
+        "width": 657,
+        "height": 19
+      },
+      "activeCli": {
+        "left": 318,
+        "top": 243,
+        "right": 517,
+        "bottom": 302,
+        "width": 199,
+        "height": 60
+      },
+      "memory": {
+        "left": 318,
+        "top": 354,
+        "right": 861,
+        "bottom": 374,
+        "width": 543,
+        "height": 20
+      },
+      "statusbar": {
+        "left": 220,
+        "top": 748,
+        "right": 1240,
+        "bottom": 780,
+        "width": 1020,
+        "height": 32
+      },
+      "startVisible": true,
+      "pathVisible": true,
+      "cliVisible": true,
+      "memoryVisible": true,
+      "cols": 4,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-u10-qdBvgz\\project-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\segment-bbbbbbbbbbbbbbbbbbbbbbbbbbbb\\leaf 中文",
+      "copyPathVisible": true,
+      "startText": "启动 Codex"
+    },
+    {
+      "name": "zh-light-1440x900-home",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "dpr": 1.0000000149011612,
+      "theme": "light",
+      "lang": "zh-CN",
+      "docOverflowX": 0,
+      "scroller": {
+        "top": 64,
+        "bottom": 868,
+        "scrollTop": 0,
+        "scrollHeight": 804,
+        "clientHeight": 804
+      },
+      "start": {
+        "left": 1103,
+        "top": 413,
+        "right": 1253,
+        "bottom": 452,
+        "width": 150,
+        "height": 40
+      },
+      "path": {
+        "left": 494,
+        "top": 193,
+        "right": 1129,
+        "bottom": 212,
+        "width": 635,
+        "height": 19
+      },
+      "activeCli": {
+        "left": 439,
+        "top": 276,
+        "right": 636,
+        "bottom": 341,
+        "width": 197,
+        "height": 66
+      },
+      "memory": {
+        "left": 439,
+        "top": 408,
+        "right": 972,
+        "bottom": 428,
+        "width": 533,
+        "height": 20
+      },
+      "statusbar": {
+        "left": 252,
+        "top": 868,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1188,
+        "height": 32
+      },
+      "startVisible": true,
+      "pathVisible": true,
+      "cliVisible": true,
+      "memoryVisible": true,
+      "cols": 4,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-u10-qdBvgz\\project-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\segment-bbbbbbbbbbbbbbbbbbbbbbbbbbbb\\leaf 中文",
+      "copyPathVisible": true,
+      "startText": "启动 Codex"
+    },
+    {
+      "name": "en-dark-900x560-home",
+      "innerWidth": 900,
+      "innerHeight": 560,
+      "dpr": 1.0000000149011612,
+      "theme": "dark",
+      "lang": "en",
+      "docOverflowX": 0,
+      "scroller": {
+        "top": 49,
+        "bottom": 532,
+        "scrollTop": 0,
+        "scrollHeight": 483,
+        "clientHeight": 483
+      },
+      "start": {
+        "left": 721,
+        "top": 389,
+        "right": 871,
+        "bottom": 425,
+        "width": 150,
+        "height": 36
+      },
+      "path": {
+        "left": 221,
+        "top": 140,
+        "right": 718,
+        "bottom": 159,
+        "width": 497,
+        "height": 19
+      },
+      "activeCli": {
+        "left": 221,
+        "top": 211,
+        "right": 543,
+        "bottom": 266,
+        "width": 322,
+        "height": 56
+      },
+      "memory": {
+        "left": 221,
+        "top": 373,
+        "right": 545,
+        "bottom": 393,
+        "width": 324,
+        "height": 20
+      },
+      "statusbar": {
+        "left": 192,
+        "top": 532,
+        "right": 900,
+        "bottom": 560,
+        "width": 708,
+        "height": 28
+      },
+      "startVisible": true,
+      "pathVisible": true,
+      "cliVisible": true,
+      "memoryVisible": true,
+      "cols": 2,
+      "pathTitle": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\cli-deck-e2e-u10-qdBvgz\\project-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\segment-bbbbbbbbbbbbbbbbbbbbbbbbbbbb\\leaf 中文",
+      "copyPathVisible": true,
+      "startText": "Start Codex"
+    },
+    {
+      "name": "en-dark-900x560-append-dialog",
+      "dialog": {
+        "top": 61,
+        "bottom": 499,
+        "left": 110,
+        "right": 790
+      },
+      "dialogWithinViewport": true,
+      "bodyScroll": {
+        "scrollTop": 0,
+        "scrollHeight": 379,
+        "clientHeight": 379
+      },
+      "path": {
+        "top": 161,
+        "bottom": 180,
+        "left": 129,
+        "right": 618,
+        "w": 489,
+        "h": 19
+      },
+      "activeCli": {
+        "top": 242,
+        "bottom": 297,
+        "left": 129,
+        "right": 447,
+        "w": 318,
+        "h": 56
+      },
+      "memory": {
+        "top": 419,
+        "bottom": 439,
+        "left": 129,
+        "right": 607,
+        "w": 478,
+        "h": 20
+      },
+      "start": {
+        "top": 435,
+        "bottom": 470,
+        "left": 621,
+        "right": 771,
+        "w": 150,
+        "h": 36
+      },
+      "pathInside": true,
+      "cliInside": true,
+      "memoryInside": true,
+      "startInside": true
+    }
+  ]
+}

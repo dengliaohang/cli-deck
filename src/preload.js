@@ -15,12 +15,31 @@ contextBridge.exposeInMainWorld('cliDeck', {
   deleteProjectMemory: (projectKey, deleteSessionFiles) =>
     ipcRenderer.invoke('memory:deleteProject', { projectKey, deleteSessionFiles }),
   cleanupRawLogs: () => ipcRenderer.invoke('memory:cleanupRawLogs'),
+  getMemoryLaunchConfig: (payload) =>
+    ipcRenderer.invoke(
+      'memory:getLaunchConfig',
+      payload && typeof payload === 'object'
+        ? { projectKey: payload.projectKey, sessionId: payload.sessionId }
+        : {}
+    ),
   probeAgents: () => ipcRenderer.invoke('workflow:probeAgents'),
+  inspectWorkspace: (input) =>
+    ipcRenderer.invoke(
+      'workflow:inspectWorkspace',
+      input && typeof input === 'object'
+        ? { cwd: typeof input.cwd === 'string' ? input.cwd : '', useWorktree: input.useWorktree !== false }
+        : {}
+    ),
   getWorkflowState: () => ipcRenderer.invoke('workflow:getState'),
   startWorkflow: (input) => ipcRenderer.invoke('workflow:start', input),
   cancelWorkflow: (runId) => ipcRenderer.invoke('workflow:cancel', runId),
   getWorkflowDiff: (runId) => ipcRenderer.invoke('workflow:getDiff', runId),
-  applyWorkflow: (runId) => ipcRenderer.invoke('workflow:apply', runId),
+  getWorkflowDiffInfo: (runId) => ipcRenderer.invoke('workflow:getDiffInfo', runId),
+  prepareWorkflowApply: (payload) => {
+    const runId = typeof payload === 'string' ? payload : payload && payload.runId;
+    return ipcRenderer.invoke('workflow:prepareApply', { runId });
+  },
+  applyWorkflow: (payload) => ipcRenderer.invoke('workflow:apply', payload),
   createTerminal: (config) => ipcRenderer.invoke('terminal:create', config),
   writeTerminal: (id, data) => ipcRenderer.send('terminal:input', { id, data }),
   resizeTerminal: (id, cols, rows) => ipcRenderer.send('terminal:resize', { id, cols, rows }),

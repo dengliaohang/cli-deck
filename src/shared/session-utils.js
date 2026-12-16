@@ -1,5 +1,45 @@
+const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+
+function resolveWindowsStructuredCommand(command) {
+  const raw = String(command || '').trim();
+  if (!raw) return { file: raw, shim: false };
+  const shimExt = /\.(cmd|bat)$/i.test(raw);
+  if (/[\\/]/.test(raw) || path.isAbsolute(raw)) {
+    return { file: raw, shim: shimExt };
+  }
+  const env = process.env;
+  const entries = String(env.PATH || env.Path || '')
+    .split(path.delimiter)
+    .map((entry) => entry.trim().replace(/^"|"$/g, ''))
+    .filter(Boolean);
+  const pathExt = String(env.PATHEXT || '.COM;.EXE;.BAT;.CMD')
+    .split(';')
+    .map((ext) => ext.trim())
+    .filter(Boolean);
+  const candidates = [];
+  let order = 0;
+  const hasExt = pathExt.some((ext) => raw.toLowerCase().endsWith(ext.toLowerCase()));
+  for (const dir of entries) {
+    const names = hasExt ? [raw] : pathExt.map((ext) => (raw.toLowerCase().endsWith(ext.toLowerCase()) ? raw : `${raw}${ext}`));
+    for (const name of names) {
+      const candidate = path.join(dir, name);
+      try {
+        if (!fs.statSync(candidate).isFile()) continue;
+      } catch {
+        continue;
+      }
+      const ext = path.extname(candidate).toLowerCase();
+      const isShim = ext === '.cmd' || ext === '.bat';
+      candidates.push({ file: candidate, shim: isShim, rank: isShim ? 1 : 0, order: order++ });
+    }
+  }
+  if (!candidates.length) return { file: raw, shim: false };
+  candidates.sort((a, b) => a.rank - b.rank || a.order - b.order);
+  const best = candidates[0];
+  return { file: best.file, shim: best.shim };
+}
 
 function splitCommandLine(value) {
   const result = [];
@@ -19,11 +59,15 @@ function quotePosixShellString(value) {
   return `'${String(value).replaceAll("'", "'\"'\"'")}'`;
 }
 
-function buildPowerShellLaunch(command, args) {
+function buildPowerShellLaunch(command, args, options = {}) {
   let resolvedCommand = String(command || '').trim();
-  let resolvedArgs = Array.isArray(args) ? [...args] : [];
+  let resolvedArgs = Array.isArray(args) ? args.map((arg) => String(arg)) : [];
+  const structured = options.structured === true;
 
-  if (resolvedArgs.length === 0 && /\s/.test(resolvedCommand)) {
+  // Legacy command-line mode splits a whole command string when no argument
+  // array was provided. Structured launches keep the executable string intact
+  // so paths containing spaces and explicit empty arguments survive.
+  if (!structured && resolvedArgs.length === 0 && /\s/.test(resolvedCommand)) {
     const parts = splitCommandLine(resolvedCommand);
     resolvedCommand = parts.shift() || resolvedCommand;
     resolvedArgs = parts;
@@ -33,11 +77,86 @@ function buildPowerShellLaunch(command, args) {
   return `& ${quoted.join(' ')}; if ($null -ne $global:LASTEXITCODE) { exit $global:LASTEXITCODE }`;
 }
 
-function buildPosixShellLaunch(command, args) {
-  let resolvedCommand = String(command || '').trim();
-  let resolvedArgs = Array.isArray(args) ? [...args] : [];
+// Quote one argument using the Windows C runtime / CommandLineToArgvW rules
+// so CreateProcess receives the exact argv, including empty strings, embedded
+// quotes, trailing backslashes and non-ASCII text.
+function quoteWindowsArgument(value) {
+  const text = String(value);
+  if (text.length > 0 && !/[\s"]/.test(text)) {
+    return text;
+  }
+  let result = '"';
+  let backslashes = 0;
+  for (const char of text) {
+    if (char === '\\') {
+      backslashes += 1;
+    } else if (char === '"') {
+      result += '\\'.repeat(backslashes * 2 + 1) + '"';
+      backslashes = 0;
+    } else {
+      if (backslashes > 0) {
+        result += '\\'.repeat(backslashes);
+        backslashes = 0;
+      }
+      result += char;
+    }
+  }
+  if (backslashes > 0) {
+    result += '\\'.repeat(backslashes * 2);
+  }
+  result += '"';
+  return result;
+}
 
-  if (resolvedArgs.length === 0 && /\s/.test(resolvedCommand)) {
+function buildWindowsCommandLine(args) {
+  return (Array.isArray(args) ? args : []).map((arg) => quoteWindowsArgument(arg)).join(' ');
+}
+
+function quotePowerShellLiteral(value) {
+  return `'${String(value).replaceAll("'", "''")}'`;
+}
+
+// Windows PowerShell 5.1's `&` call operator drops empty arguments and strips
+// embedded quotes before invoking native executables. Structured sessions use
+// ProcessStartInfo.Arguments with a pre-quoted command line so the child sees
+// the exact argument vector.
+function buildStructuredPowerShellScript(command, args, options = {}) {
+  const shim = options.shim === true;
+  const file = quotePowerShellLiteral(String(options.file || command || '').trim());
+  const argumentLine = quotePowerShellLiteral(shim ? `/d /s /c "${buildWindowsCommandLine([String(options.file || command || '').trim(), ...(Array.isArray(args) ? args : [])])}"` : buildWindowsCommandLine(args));
+  const executable = shim ? quotePowerShellLiteral('cmd.exe') : file;
+  return [
+    `$ErrorActionPreference = 'Stop'`,
+    `try {`,
+    `  $psi = New-Object System.Diagnostics.ProcessStartInfo`,
+    `  $psi.FileName = ${executable}`,
+    `  $psi.Arguments = ${argumentLine}`,
+    `  $psi.UseShellExecute = $false`,
+    `  $proc = [System.Diagnostics.Process]::Start($psi)`,
+    `  $proc.WaitForExit()`,
+    `  exit $proc.ExitCode`,
+    `} catch {`,
+    `  [Console]::Error.WriteLine($_.Exception.Message)`,
+    `  exit 1`,
+    `}`
+  ].join('\n');
+}
+
+function buildStructuredPowerShellLaunch(command, args, options = {}) {
+  const script = buildStructuredPowerShellScript(command, args, options);
+  const encoded = Buffer.from(script, 'utf16le').toString('base64');
+  return {
+    file: 'powershell.exe',
+    args: ['-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded]
+  };
+}
+
+function buildPosixShellLaunch(command, args, options = {}) {
+  let resolvedCommand = String(command || '').trim();
+  let resolvedArgs = Array.isArray(args) ? args.map((arg) => String(arg)) : [];
+  const structured = options.structured === true;
+
+  if (!structured && resolvedArgs.length === 0 && /\s/.test(resolvedCommand)) {
     const parts = splitCommandLine(resolvedCommand);
     resolvedCommand = parts.shift() || resolvedCommand;
     resolvedArgs = parts;
@@ -46,8 +165,13 @@ function buildPosixShellLaunch(command, args) {
   return [resolvedCommand, ...resolvedArgs].map(quotePosixShellString).join(' ');
 }
 
-function getPtyLaunch(command, args) {
+function getPtyLaunch(command, args, options = {}) {
+  const structured = options.structured === true;
   if (process.platform === 'win32') {
+    if (structured) {
+      const resolved = resolveWindowsStructuredCommand(command);
+      return buildStructuredPowerShellLaunch(command, args, resolved);
+    }
     return {
       file: 'powershell.exe',
       args: [
@@ -56,7 +180,7 @@ function getPtyLaunch(command, args) {
         '-ExecutionPolicy',
         'Bypass',
         '-Command',
-        buildPowerShellLaunch(command, args)
+        buildPowerShellLaunch(command, args, { structured })
       ]
     };
   }
@@ -64,7 +188,7 @@ function getPtyLaunch(command, args) {
   const shell = process.env.SHELL || (process.platform === 'darwin' ? '/bin/zsh' : '/bin/sh');
   return {
     file: shell,
-    args: ['-lc', buildPosixShellLaunch(command, args)]
+    args: ['-lc', buildPosixShellLaunch(command, args, { structured })]
   };
 }
 
@@ -93,7 +217,9 @@ function stripCwdSuffix(title) {
 
 function buildSessionTitle(config, cwd) {
   const resolvedCwd = cwd || config?.cwd || '';
-  const baseTitle = stripCwdSuffix(config?.name || config?.command || 'Terminal') || 'Terminal';
+  const rawCommand = String(config?.command || '');
+  const commandLabel = /[\\/]/.test(rawCommand) ? path.basename(rawCommand) || rawCommand : rawCommand;
+  const baseTitle = stripCwdSuffix(config?.name || commandLabel || 'Terminal') || 'Terminal';
   return `${baseTitle} — ${summarizeCwd(resolvedCwd)}`;
 }
 
@@ -205,6 +331,10 @@ module.exports = {
   quotePosixShellString,
   buildPowerShellLaunch,
   buildPosixShellLaunch,
+  quoteWindowsArgument,
+  buildWindowsCommandLine,
+  buildStructuredPowerShellScript,
+  buildStructuredPowerShellLaunch,
   getPtyLaunch,
   normalizeCwd,
   summarizeCwd,

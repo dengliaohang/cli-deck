@@ -11,8 +11,9 @@ CLI Deck is an Electron desktop workspace for running and managing multiple AI C
 - Agent Gateway and Workflows view:
   - One gateway over native protocols: Claude Code (stream-json), Codex (exec JSONL + resume), Kimi Code and OpenCode (ACP over stdio).
   - Pick Planner / Implementer / Reviewer, an optional test command, and max fix rounds; the workflow runs plan, implement, review, fix loop, and test automatically.
-  - Runs in an isolated git worktree by default (branch `cli-deck/<runId>`); preview the diff and confirm Apply to apply it back to the original repository.
-  - Live event stream, stage outputs, diff viewer, test log, persisted run history, and agent availability probing.
+  - Probes directory/agents and shows a valid configuration preview before starting; includes two built-in templates (Implement & review, Implement only) that only fill the form — never auto-start or overwrite unconfirmed input.
+  - Runs in an isolated git worktree by default (branch `cli-deck/<runId>`); preview the diff, then apply it back through preflight → one-time confirmation. Conflicts, manual edits, missing evidence, or uncertain records block the write or require explicit manual acknowledgement; direct mode needs explicit confirmation and cannot be applied.
+  - Live event stream, stage outputs, diff viewer, test log, persisted run history, agent availability probing, cancellation, history restore after restart, and protection against stale responses/long logs.
 - Supports custom command, arguments, and working directory.
 - Lets you decide whether each new session is recorded in Memory, which is useful for temporary or sensitive sessions.
 - Session titles automatically include the tail of the current path, for example `Codex — workspace/tools`; long paths keep only the last two segments.
@@ -21,11 +22,13 @@ CLI Deck is an Electron desktop workspace for running and managing multiple AI C
   - raw terminal log
   - session summary JSON
   - project memory JSON
-  - history search and filters
-  - project detail view, open logs, export JSON/Markdown, delete project memory, and clean expired raw logs
+  - current project and cross-project history (current/history switch, tool/failure/time filters with reset, search)
+  - project detail view, open logs, export JSON/Markdown, delete project memory (raw logs kept by default), and clean expired raw logs
+  - per-session recording toggle inherited from defaults; reopening legacy sessions can verify original argv and prompts for confirmation/directory replacement when summaries are missing or directories moved
 - Full Chinese / English bilingual UI: switch 中文 / EN from the bottom-left corner, or choose Auto / 中文 / English in Settings (Auto follows the system language). Changes apply immediately, including run statuses, error messages, workflow events, and memory summaries.
-- A restrained Codex / ChatGPT-inspired neutral UI while keeping the tiled multi-terminal workspace: a persistent New Session button in the sidebar, shared dark/light design tokens across terminals, workflows, and memory.
-- Appearance theme: Auto / Light / Dark. Toggle dark/light from the sidebar footer, or follow the system theme from Settings; terminal colors update immediately.
+- A restrained Codex / ChatGPT-inspired neutral UI while keeping the tiled multi-terminal workspace: a persistent New Session button in the sidebar, shared dark/light design tokens across terminals, workflows, and memory; long-path truncation, responsive narrow-window layouts, keyboard accessibility (visible focus rings, focus restore, Esc closes menus/dialogs), and `prefers-reduced-motion` support.
+- Appearance theme: Auto / Light / Dark. Toggle dark/light from the sidebar footer, or follow the system theme from Settings; terminal colors and scrollbars update immediately.
+- Terminal selection copy with Ctrl/Cmd+C (Ctrl+C still reaches the CLI when nothing is selected); external workflow content is rendered as plain text.
 - Settings panel for language, appearance, presets, default working directory, raw log toggle, log size, and retention days.
 
 ## Supported Platforms
@@ -164,7 +167,7 @@ Plan (optional) → Implement → Review (optional, VERDICT: PASS/FAIL) → Fix 
 - The reviewer must end with `VERDICT: PASS` or `VERDICT: FAIL`; a missing verdict or exhausting max fix rounds ends the run as `needs_review`.
 - Workspace preparation: when the project is a git repository and worktree isolation is checked, CLI Deck creates `<userData>/workflows/worktrees/<runId>` on branch `cli-deck/<runId>`; otherwise it runs directly in the project directory.
 - Run artifacts live in `<userData>/workflows/runs/<runId>/`: `plan.md`, `implement.md`, `review-N.md`, `fix-N.md`, `diff.patch`, `test.log`, `run.json`.
-- The Workflows view shows the live event stream (messages, thinking, tool calls, permission decisions), stage output, diff preview, test log, run cancellation, and applying the worktree `diff.patch` back to the original repository via `git apply` (with confirmation).
+- The Workflows view shows the live event stream (messages, thinking, tool calls, permission decisions), stage output, diff preview, test log, and run cancellation. Applying the worktree `diff.patch` back to the original repository goes through `prepareApply` (preflight decision + one-time ticket) and a confirmation dialog that submits `apply`; the main process validates terminal status, review/test evidence, target conflicts or manual edits, concurrency, and ticket expiry, and records writing/applied outcomes for restart recovery. Legacy direct apply calls are rejected.
 - Workflow runs auto-approve permissions (ACP selects allow options, Claude Code uses bypassPermissions, Codex uses workspace-write), so keep worktree isolation enabled unless you intend direct edits.
 
 ## Non-Goals
@@ -180,11 +183,15 @@ The current version is intentionally local, deterministic, and controlled:
 ## Development Commands
 
 ```bash
-npm test
+npm test              # smoke tests (fake CLIs, no real AI inference)
+npm run test:workflow # isolation / review evidence / preflight / apply / recovery (temp real Git repos)
+npm run test:memory   # memory recording, search, export, cleanup, isolation
+npm run test:e2e      # real Electron + preload + PTY + local echo / fixture gateway
+npm run test:i18n     # zh/en key consistency check
 npm start
 ```
 
-Windows build:
+Automated tests use isolated temporary userData via `CLI_DECK_USER_DATA` and controllable fixtures through `CLI_DECK_TEST_*` env vars and local fake CLIs; they never read or modify your real project memory, repositories, or AI accounts. Windows build:
 
 ```powershell
 npm.cmd run build:dir
@@ -200,6 +207,7 @@ npm run build:mac
 
 - [Feature PRD and architecture design](docs/CLI_DECK_PRD.md)
 - [Memory Layer PRD](docs/CLI_DECK_MEMORY_PRD.md)
+- [Workbench acceptance report](docs/acceptance/cli-deck-workbench.md)
 
 ## Repository Contents
 

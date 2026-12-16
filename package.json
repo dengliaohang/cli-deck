@@ -7,6 +7,10 @@
   "scripts": {
     "start": "electron .",
     "test": "node scripts/smoke-tests.js",
+    "test:workflow": "node scripts/workflow-tests.js",
+    "test:memory": "node scripts/memory-tests.js",
+    "test:e2e": "node scripts/e2e-tests.js",
+    "test:i18n": "node scripts/check-i18n.js",
     "build:dir": "electron-builder --win dir",
     "build:mac": "electron-builder --mac dir",
     "build": "electron-builder --win nsis portable",

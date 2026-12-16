@@ -265,6 +265,27 @@ function createScriptedGateway(config = {}) {
   return gateway;
 }
 
+const SMOKE_WINDOW = 'smoke-window';
+
+async function startWithPreview(engine, input, windowId = SMOKE_WINDOW) {
+  const useWorktree = input.useWorktree !== false;
+  const inspected = await engine.inspectWorkspace({ cwd: input.cwd, useWorktree }, { windowId });
+  if (!inspected || !inspected.previewId) {
+    const reason = inspected && inspected.reason ? inspected.reason.message || inspected.reason.code : 'no preview';
+    throw new Error(`inspectWorkspace failed: ${reason}`);
+  }
+  const next = { ...input, useWorktree: inspected.useWorktree, previewId: inspected.previewId };
+  if (!inspected.useWorktree) {
+    next.directConfirmed = true;
+  }
+  return engine.start(next, { windowId });
+}
+
+async function applyWithPreflight(engine, runId, windowId = SMOKE_WINDOW, acknowledged = []) {
+  const prepared = await engine.prepareApply(runId, { windowId });
+  return engine.apply(runId, { ticket: prepared.ticket, acknowledged }, { windowId });
+}
+
 async function runTests() {
   await test('session utils: command splitting and shell launches', () => {
     assert.deepEqual(sessionUtils.splitCommandLine('claude --effort "x high" --flag'), [
@@ -616,7 +637,7 @@ async function runTests() {
       onState: (run) => states.push(run),
       onEvent: (payload) => events.push(payload)
     });
-    const started = await engine.start({
+    const started = await startWithPreview(engine, {
       objective: 'Create hello.txt',
       cwd: repo,
       roles: { planner: 'claude', implementer: 'codex', reviewer: 'kimi' },
@@ -646,7 +667,8 @@ async function runTests() {
     assert.equal(reviews[1].verdict, 'PASS');
     assert.equal(finished.stages.find((stage) => stage.kind === 'test').exitCode, 0);
     assert.equal(finished.hasDiff, true);
-    assert.match(finished.diffStat, /hello\.txt/);
+    assert.match(finished.diffStat, /1 file changed, \+1 -0/);
+    assert.match(JSON.stringify(finished.extension.patch.paths), /hello\.txt/);
 
     const opens = gateway.calls.filter((call) => call.type === 'open');
     assert.equal(opens.filter((call) => call.agentId === 'codex').length, 1);
@@ -672,12 +694,42 @@ async function runTests() {
     assert.equal(saved.status, 'completed');
     assert.ok(fs.existsSync(path.join(userDataDir, 'workflows', 'runs', started.id, 'diff.patch')));
 
-    const applied = await engine.apply(started.id);
+    // Legacy one-argument apply must fail loudly; apply requires a ticket.
+    await assert.rejects(() => engine.apply(started.id), /preflight ticket/i);
+
+    const prepared = await engine.prepareApply(started.id, { windowId: SMOKE_WINDOW });
+    assert.equal(prepared.ok, true);
+    assert.ok(prepared.ticket);
+    assert.deepEqual(prepared.requiredAcks, []);
+    assert.equal(prepared.patch.sha256.length, 64);
+    assert.match(JSON.stringify(prepared.patch.paths), /hello\.txt/);
+    assert.ok(prepared.expiresAt > Date.now());
+
+    // A ticket is bound to the window that requested it.
+    await assert.rejects(
+      () => engine.apply(started.id, { ticket: prepared.ticket, acknowledged: [] }, { windowId: 'other-window' }),
+      /invalid for this run or window/i
+    );
+
+    const applied = await engine.apply(
+      started.id,
+      { ticket: prepared.ticket, acknowledged: [] },
+      { windowId: SMOKE_WINDOW }
+    );
     assert.equal(applied.ok, true);
     assert.match(fs.readFileSync(path.join(repo, 'hello.txt'), 'utf8'), /^hello fixed$/);
     const appliedState = engine.getRun(started.id);
     assert.ok(appliedState.appliedAt);
-    await assert.rejects(() => engine.apply(started.id), /already applied/i);
+    assert.equal(appliedState.decision.kind, 'applied');
+    // Replaying the consumed ticket fails.
+    await assert.rejects(
+      () => engine.apply(started.id, { ticket: prepared.ticket, acknowledged: [] }, { windowId: SMOKE_WINDOW }),
+      /ticket is invalid/i
+    );
+    await assert.rejects(
+      () => engine.prepareApply(started.id, { windowId: SMOKE_WINDOW }),
+      /already applied/i
+    );
 
     const reloaded = createWorkflowEngine({ userDataDir, gateway: createScriptedGateway() });
     const loaded = reloaded.getRun(started.id);
@@ -712,7 +764,7 @@ async function runTests() {
       userDataDir: path.join(root, 'userdata'),
       gateway
     });
-    const started = await engine.start({
+    const started = await startWithPreview(engine, {
       objective: 'Work',
       cwd: repo,
       roles: { planner: 'none', implementer: 'codex', reviewer: 'kimi' },
@@ -737,7 +789,7 @@ async function runTests() {
       userDataDir: path.join(root, 'userdata'),
       gateway
     });
-    const started = await engine.start({
+    const started = await startWithPreview(engine, {
       objective: 'Hang',
       cwd: root,
       roles: { planner: 'none', implementer: 'claude', reviewer: 'none' },
@@ -764,13 +816,13 @@ async function runTests() {
     fs.writeFileSync(path.join(root, 'fail.js'), "console.log('boom'); process.exit(3);\n", 'utf8');
     const gateway = createScriptedGateway();
     const engine = createWorkflowEngine({ userDataDir: path.join(root, 'userdata'), gateway });
-    const started = await engine.start({
+    const started = await startWithPreview(engine, {
       objective: 'Run a failing test',
       cwd: root,
       roles: { planner: 'none', implementer: 'claude', reviewer: 'none' },
       testCommand: 'node fail.js',
       maxFixRounds: 0,
-      useWorktree: true
+      useWorktree: false
     });
     const finished = await waitFor(() => {
       const run = engine.getRun(started.id);
@@ -784,7 +836,111 @@ async function runTests() {
     assert.match(testStage.output, /boom/);
     assert.match(finished.error, /exited with code 3/i);
     assert.equal(finished.hasDiff, false);
-    await assert.rejects(() => engine.apply(started.id), /worktree isolation/i);
+    const diffInfo = engine.getDiffInfo(started.id);
+    assert.equal(diffInfo.available, false);
+    assert.equal(diffInfo.direct, true);
+    assert.equal(diffInfo.readOnly, true);
+    assert.equal(diffInfo.reason, 'EMPTY');
+    await assert.rejects(() => engine.apply(started.id), /preflight ticket/i);
+    await assert.rejects(
+      () => engine.prepareApply(started.id, { windowId: SMOKE_WINDOW }),
+      /not eligible/i
+    );
+    assert.equal(fs.existsSync(path.join(root, 'work.txt')), false);
+  });
+
+  await test('workflow engine: direct mode reference diff reports EMPTY / OK and never applies', async () => {
+    const root = makeTempDir();
+    const repo = path.join(root, 'repo');
+    fs.mkdirSync(repo, { recursive: true });
+    fs.writeFileSync(path.join(repo, 'README.md'), '# Direct\n', 'utf8');
+    await gitRun(['init'], repo);
+    await gitRun(['config', 'user.email', 'test@example.com'], repo);
+    await gitRun(['config', 'user.name', 'CLI Deck Test'], repo);
+    await gitRun(['config', 'commit.gpgsign', 'false'], repo);
+    await gitRun(['add', '-A'], repo);
+    await gitRun(['commit', '-m', 'init'], repo);
+
+    // 1) Zero-change direct run in a git repo: captured reference is complete
+    // with zero bytes and no artifact, which must classify as EMPTY.
+    const idleEngine = createWorkflowEngine({
+      userDataDir: path.join(root, 'userdata-idle'),
+      gateway: createScriptedGateway()
+    });
+    const idle = await startWithPreview(idleEngine, {
+      objective: 'No changes',
+      cwd: repo,
+      roles: { planner: 'none', implementer: 'claude', reviewer: 'none' },
+      useWorktree: false
+    });
+    const idleRun = await waitFor(() => {
+      const run = idleEngine.getRun(idle.id);
+      return run && run.status !== 'running' ? run : null;
+    }, 15000);
+    assert.equal(idleRun.status, 'completed', idleRun.error);
+    assert.equal(idleRun.isolation, 'none');
+    assert.equal(idleRun.hasDiff, false);
+    const idleSaved = JSON.parse(
+      fs.readFileSync(path.join(root, 'userdata-idle', 'workflows', 'runs', idle.id, 'run.json'), 'utf8')
+    );
+    assert.equal(idleSaved.extension.directDiff.complete, true);
+    assert.equal(idleSaved.extension.directDiff.bytes, 0);
+    assert.equal(fs.existsSync(path.join(root, 'userdata-idle', 'workflows', 'runs', idle.id, 'diff.patch')), false);
+    const idleDiff = idleEngine.getDiffInfo(idle.id);
+    assert.equal(idleDiff.available, false);
+    assert.equal(idleDiff.reason, 'EMPTY');
+    assert.equal(idleDiff.direct, true);
+    assert.equal(idleDiff.reference, true);
+    assert.equal(idleDiff.readOnly, true);
+    assert.ok(idleDiff.notes.includes('direct_reference'));
+    await assert.rejects(
+      () => idleEngine.prepareApply(idle.id, { windowId: SMOKE_WINDOW }),
+      /not eligible/i
+    );
+
+    // 2) Direct run with changes produces a read-only reference diff.
+    const changedEngine = createWorkflowEngine({
+      userDataDir: path.join(root, 'userdata-changed'),
+      gateway: createScriptedGateway({
+        handlers: {
+          claude: async ({ cwd }) => {
+            // Direct mode does not run `git add -N`, so only tracked file
+            // modifications are captured in the read-only reference diff.
+            fs.appendFileSync(path.join(cwd, 'README.md'), 'direct change\n', 'utf8');
+            fs.writeFileSync(path.join(cwd, 'untracked.txt'), 'not captured\n', 'utf8');
+            return 'changed';
+          }
+        }
+      })
+    });
+    const changed = await startWithPreview(changedEngine, {
+      objective: 'Change file',
+      cwd: repo,
+      roles: { planner: 'none', implementer: 'claude', reviewer: 'none' },
+      useWorktree: false
+    });
+    const changedRun = await waitFor(() => {
+      const run = changedEngine.getRun(changed.id);
+      return run && run.status !== 'running' ? run : null;
+    }, 15000);
+    assert.equal(changedRun.status, 'completed', changedRun.error);
+    assert.equal(changedRun.isolation, 'none');
+    assert.equal(changedRun.hasDiff, true);
+    assert.ok(fs.existsSync(path.join(repo, 'untracked.txt')));
+    const changedDiff = changedEngine.getDiffInfo(changed.id);
+    assert.equal(changedDiff.available, true);
+    assert.equal(changedDiff.reason, 'OK');
+    assert.equal(changedDiff.direct, true);
+    assert.equal(changedDiff.reference, true);
+    assert.equal(changedDiff.readOnly, true);
+    assert.match(changedDiff.text, /direct change/);
+    assert.doesNotMatch(changedDiff.text, /untracked\.txt/);
+    assert.match(changedDiff.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(changedDiff.paths.some((entry) => JSON.stringify(entry).includes('README.md')));
+    await assert.rejects(
+      () => changedEngine.prepareApply(changed.id, { windowId: SMOKE_WINDOW }),
+      /not eligible/i
+    );
   });
 
   await test('workflow engine: rejects invalid inputs and parses verdicts', async () => {
@@ -803,6 +959,44 @@ async function runTests() {
     await assert.rejects(
       () => engine.start({ objective: 'x', cwd: root, roles: { implementer: 'bogus' } }),
       /Unknown agent/i
+    );
+    await assert.rejects(
+      () => engine.start({ objective: 'x', cwd: root, roles: { implementer: 'claude' }, useWorktree: true }),
+      /requires a Git repository/i
+    );
+    const directPreview = await engine.inspectWorkspace({ cwd: root, useWorktree: false }, { windowId: SMOKE_WINDOW });
+    assert.ok(directPreview.previewId);
+    assert.equal(directPreview.useWorktree, false);
+    assert.equal(directPreview.canDirect, true);
+    assert.equal(directPreview.canWorktree, false);
+    await assert.rejects(
+      () =>
+        engine.start(
+          {
+            objective: 'x',
+            cwd: root,
+            roles: { implementer: 'claude' },
+            useWorktree: false,
+            previewId: directPreview.previewId
+          },
+          { windowId: SMOKE_WINDOW }
+        ),
+      /explicitly confirmed/i
+    );
+    await assert.rejects(
+      () =>
+        engine.start(
+          {
+            objective: 'x',
+            cwd: root,
+            roles: { implementer: 'claude' },
+            useWorktree: false,
+            directConfirmed: true,
+            previewId: directPreview.previewId
+          },
+          { windowId: 'other-window' }
+        ),
+      /preview is missing or expired/i
     );
     assert.equal(parseVerdict('discussion VERDICT: FAIL then\nVERDICT: PASS'), 'PASS');
     assert.equal(parseVerdict('no verdict here'), '');

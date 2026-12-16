@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "ready": true,
+  "info": {
+    "title": "CLI Deck",
+    "url": "file:///C:/Users/Administrator/AppData/Local/Temp/cli-deck-build-20261216171631/win-unpacked/resources/app.asar/src/renderer/index.html",
+    "ready": "complete",
+    "innerWidth": 1226,
+    "innerHeight": 743,
+    "outerWidth": 1240,
+    "outerHeight": 781,
+    "dpr": 1.25,
+    "view": "terminals",
+    "bodyText": "CLI Deck 本机 终端 工作流 记忆 会话 暂无会话 语言 中文 切换外观 跟随系统 设置 终端 / Administrator 平铺 聚焦 新建会话 终端工作区 输入目标 未选择会话 开始一个 CLI 会话 从下方选择一个智能体快速启动，或使用自定义命令与参数创建会话。 CX Codex OpenAI 编程智能体 OC OpenCode 开源编程智能体 CL Claude Code Anthropic 编程智能体 KM Kimi Code Moonshot 编程智能体",
+    "preloadKeys": 32,
+    "hasWorkflowState": true,
+    "userData": "C:/Users/Administrator/AppData/Local/Temp/cli-deck-build-userdata-20261216171658",
+    "exePath": "C:/Users/Administrator/AppData/Local/Temp/cli-deck-build-20261216171631/win-unpacked/CLI Deck.exe",
+    "screenshot": "C:/development/workspace/tools/docs/acceptance/evidence/e03-win-dir-launch.png",
+    "isolatedUserDataFiles": [
+      "blob_storage",
+      "Cache",
+      "Code Cache",
+      "config.json",
+      "DawnGraphiteCache",
+      "DawnWebGPUCache",
+      "DevToolsActivePort",
+      "Dictionaries",
+      "GPUCache",
+      "Local Storage",
+      "lockfile",
+      "Network",
+      "Shared Dictionary"
+    ]
+  }
+}
